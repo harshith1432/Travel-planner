@@ -1,0 +1,6 @@
+{
+  "name": "Travel Saathi AI",
+  "description": "An AI-powered Travel Operating System (Travel OS) that plans, optimizes, books, manages, monitors, and guides your trips using specialized AI Agents.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
