@@ -180,3 +180,15 @@ export interface SafetyStatus {
   contacts: SafetyContact[];
   nearestSafeZone: string;
 }
+
+export interface OptimizedPlan extends ItineraryResponse {
+  planType: "A" | "B" | "C" | "D" | "E";
+  planName: string; // e.g. "Maximum Attractions", "Least Cost", etc.
+  walkingDistanceKm: number;
+  attractionsCount: number;
+  pros: string[];
+  cons: string[];
+  overallScore: number;
+  recommendedTransport: string;
+}
+

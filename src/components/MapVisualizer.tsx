@@ -27,16 +27,35 @@ export default function MapVisualizer({
   const [activeLayer, setActiveLayer] = useState<"route" | "safety" | "companions">("route");
   const [selectedPin, setSelectedPin] = useState<string | null>(null);
 
-  // Derive some mock coordinate offsets for a beautiful localized Bangalore-Mysore vector path
-  const stops = [
-    { name: currentLocation, x: 80, y: 320, type: "start", desc: "Origin Point" },
-    { name: "Srirangapatna", x: 140, y: 260, type: "landmark", desc: "Heritage Temple Island" },
-    { name: "Mandya", x: 200, y: 200, type: "landmark", desc: "Sugar City stopover" },
-    { name: "Maddur", x: 260, y: 160, type: "landmark", desc: "Maddur Vada Breakfast" },
-    { name: "Channapatna", x: 320, y: 120, type: "landmark", desc: "Toy Town Crafting" },
-    { name: "Ramanagara", x: 380, y: 90, type: "landmark", desc: "Sholay Hilly Photography" },
-    { name: destination, x: 440, y: 50, type: "destination", desc: "Garden City Terminal" },
-  ];
+  // Derive coordinate offsets dynamically based on the active plan itinerary activities
+  const stops: any[] = [];
+  stops.push({ name: currentLocation, x: 80, y: 320, type: "start", desc: `Origin Terminal: ${currentLocation}` });
+
+  const seenLocations = new Set<string>();
+  let index = 1;
+  const allActivities = (dayByDay || []).flatMap(day => day.activities || []);
+  const locationsOnly = allActivities.filter((act: any) => act.type !== "Transport");
+
+  locationsOnly.forEach((act: any) => {
+    const locName = act.location || act.activity;
+    if (!seenLocations.has(locName)) {
+      seenLocations.add(locName);
+      const totalLocs = locationsOnly.length || 1;
+      const ratio = index / (totalLocs + 1);
+      const x = 80 + ratio * 320;
+      const y = 320 - ratio * 240;
+      stops.push({
+        name: locName,
+        x: Math.floor(x),
+        y: Math.floor(y),
+        type: "landmark",
+        desc: act.activity
+      });
+      index++;
+    }
+  });
+
+  stops.push({ name: destination, x: 440, y: 50, type: "destination", desc: `Ultimate Destination Hub: ${destination}` });
 
   // Companion pins positioned close to Ramanagara/Maddur
   const companionPins = [
