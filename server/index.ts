@@ -4,6 +4,7 @@
  */
 
 import express from "express";
+import "express-async-errors"; // patches Express 4 to forward rejected async handlers to error middleware
 import cookieParser from "cookie-parser";
 import path from "path";
 import fs from "fs";
@@ -18,6 +19,17 @@ import companionRoutes from "./routes/companions.js";
 import safetyRoutes from "./routes/safety.js";
 
 dotenv.config();
+
+// Last-resort safety nets — a single failed request (e.g. a DB error) must
+// never take the whole process down. Express's own error middleware below
+// handles anything inside the request/response cycle; this covers rejections
+// outside it (e.g. the companion chat's detached setTimeout callback).
+process.on("unhandledRejection", (reason) => {
+  console.error("[Travel Saathi AI] Unhandled rejection:", reason);
+});
+process.on("uncaughtException", (err) => {
+  console.error("[Travel Saathi AI] Uncaught exception:", err);
+});
 
 // process.cwd() (not import.meta.url) — esbuild bundles this file to CJS for
 // production, where import.meta is unavailable; both `tsx` (dev) and `node
@@ -75,6 +87,15 @@ async function bootstrap() {
       app.get("*", (req, res) => res.status(404).json({ error: "Not found. This is an API-only deployment." }));
     }
   }
+
+  // Must be registered last: catches errors thrown or rejected anywhere in the
+  // request/response cycle (including async route handlers, via express-async-errors)
+  // instead of letting them crash the whole process.
+  app.use((err: Error, req: express.Request, res: express.Response, _next: express.NextFunction) => {
+    console.error("[Travel Saathi AI] Request error:", err);
+    if (res.headersSent) return;
+    res.status(500).json({ error: "Something went wrong. Please try again." });
+  });
 
   app.listen(PORT, "0.0.0.0", () => {
     console.log(`[Travel Saathi AI] Server listening on http://0.0.0.0:${PORT}`);
