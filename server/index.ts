@@ -6,7 +6,6 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import path from "path";
-import { fileURLToPath } from "url";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 
@@ -19,8 +18,10 @@ import safetyRoutes from "./routes/safety.js";
 
 dotenv.config();
 
-const __dirname = path.dirname(fileURLToPath(import.meta.url));
-const projectRoot = path.resolve(__dirname, "..");
+// process.cwd() (not import.meta.url) — esbuild bundles this file to CJS for
+// production, where import.meta is unavailable; both `tsx` (dev) and `node
+// dist/server.cjs` (prod) are run from the project root regardless.
+const projectRoot = process.cwd();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;

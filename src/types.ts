@@ -15,6 +15,22 @@ export interface TripRequest {
   interests: string[];
   transportPreference: string[]; // "Bus", "Train", "Flight", "Cab", "Metro"
   foodPreference: string; // "Veg", "Non-Veg", "No Preference", "Local Street Food"
+  hotelPreference?: string;
+  pace?: "Relaxed" | "Moderate" | "Packed";
+  wakeTimePreference?: "Early" | "Standard" | "Late";
+  arrivalTime?: string;
+  departureTime?: string;
+  mobilityConstraint?: string;
+  mustSee?: string[];
+  safetyFlag?: boolean;
+  indoorOutdoorTolerance?: string;
+}
+
+export interface TransportLeg {
+  mode: "Walk" | "Auto" | "Metro" | "Cab";
+  distanceKm: number;
+  estMinutes: number;
+  estCost: number;
 }
 
 export interface ActivityItem {
@@ -30,6 +46,10 @@ export interface ActivityItem {
   weatherConstraint?: string;
   bookingStatus?: "not_required" | "available" | "booked";
   bookingId?: string;
+  openingHours?: string;
+  transportFromPrevious?: TransportLeg | null;
+  bufferMinutesAfter?: number;
+  warning?: string;
 }
 
 export interface DayItinerary {

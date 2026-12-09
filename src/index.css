@@ -1,33 +1,50 @@
-@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@400;500;600&display=swap');
 @import "tailwindcss";
 
 @theme {
   --font-sans: "Outfit", ui-sans-serif, system-ui, -apple-system, sans-serif;
+  --font-display: "Fraunces", ui-serif, Georgia, serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
+
+  /* Terracotta — primary brand accent (warmth, heritage, earth) */
+  --color-primary-50: #fdf3ee;
+  --color-primary-100: #fbe3d6;
+  --color-primary-200: #f5c4ac;
+  --color-primary-300: #eda078;
+  --color-primary-400: #dc7c4d;
+  --color-primary-500: #c4582e;
+  --color-primary-600: #a84624;
+  --color-primary-700: #86351c;
+  --color-primary-800: #632718;
+  --color-primary-900: #451c14;
+
+  /* Ink-teal — secondary/dark surfaces */
+  --color-secondary-50: #eef4f3;
+  --color-secondary-100: #d4e4e1;
+  --color-secondary-200: #a3c5bf;
+  --color-secondary-300: #6d9f97;
+  --color-secondary-400: #3f7067;
+  --color-secondary-500: #1f3d3a;
+  --color-secondary-600: #1a3330;
+  --color-secondary-700: #142826;
+  --color-secondary-800: #0e1d1b;
+  --color-secondary-900: #091312;
+
+  /* Sand — warm neutral background, replacing slate */
+  --color-sand-50: #fefcfa;
+  --color-sand-100: #faf6f0;
+  --color-sand-200: #f1e9dd;
+  --color-sand-300: #e3d6c3;
+  --color-sand-400: #c9b89d;
 }
 
 @layer base {
   body {
     font-family: var(--font-sans);
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--color-sand-100);
+    color: var(--color-secondary-800);
     -webkit-font-smoothing: antialiased;
   }
-}
-
-/* Glassmorphism custom helpers */
-.glass-panel {
-  background: rgba(255, 255, 255, 0.7);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.4);
-}
-
-.glass-panel-dark {
-  background: rgba(15, 23, 42, 0.85);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  border: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 /* Custom scrollbar for clean UI layout */
@@ -39,26 +56,16 @@
   background: transparent;
 }
 ::-webkit-scrollbar-thumb {
-  background: #cbd5e1;
+  background: var(--color-sand-300);
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #94a3b8;
+  background: var(--color-primary-300);
 }
 
-/* Shimmer animation for pending/loading states */
-@keyframes shimmer {
-  0% {
-    background-position: -200% 0;
-  }
-  100% {
-    background-position: 200% 0;
+@media (prefers-color-scheme: dark) {
+  body {
+    background-color: var(--color-secondary-800);
+    color: var(--color-sand-100);
   }
 }
-
-.shimmer {
-  background: linear-gradient(90deg, #f1f5f9 25%, #e2e8f0 50%, #f1f5f9 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
