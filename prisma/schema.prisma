@@ -1,0 +1,203 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                 String   @id @default(cuid())
+  email              String   @unique
+  passwordHash       String
+  name               String
+  verificationStatus String   @default("Unverified")
+  createdAt          DateTime @default(now())
+
+  trips    Trip[]
+  bookings Booking[]
+  expenses Expense[]
+  matches  Match[]
+  messages Message[]
+  safety   SafetyProfile?
+}
+
+model Trip {
+  id        String @id @default(cuid())
+  userId    String
+  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  currentLocation String
+  destination     String
+  totalBudget     Float
+  durationDays    Int
+  travelersCount  Int    @default(1)
+  travelStyle     String
+
+  // New planning-input fields
+  pace                    String  @default("Moderate")
+  wakeTimePreference      String  @default("Standard")
+  arrivalTime             String?
+  departureTime           String?
+  mobilityConstraint      String  @default("None")
+  mustSeeJson             String  @default("[]")
+  safetyFlag              Boolean @default(false)
+  indoorOutdoorTolerance  String  @default("No Preference")
+  foodPreference          String  @default("No Preference")
+  hotelPreference         String  @default("No Preference")
+  transportPreferenceJson String  @default("[]")
+  interestsJson           String  @default("[]")
+
+  // Active plan summary fields
+  planType             String @default("A")
+  planName             String @default("Maximum Attractions")
+  estimatedTotalCost   Float  @default(0)
+  remainingBudget      Float  @default(0)
+  walkingDistanceKm    Float  @default(0)
+  attractionsCount     Int    @default(0)
+  prosJson             String @default("[]")
+  consJson             String @default("[]")
+  overallScore         Int    @default(0)
+  recommendedTransport String @default("Cab")
+
+  transportOptionsJson   String @default("[]")
+  hotelOptionsJson       String @default("[]")
+  budgetOptimizationJson String @default("{}")
+  alternativePlansJson   String @default("[]")
+
+  status    String   @default("active")
+  createdAt DateTime @default(now())
+
+  days     Day[]
+  bookings Booking[]
+  expenses Expense[]
+  alerts   Alert[]
+}
+
+model Day {
+  id         String @id @default(cuid())
+  tripId     String
+  trip       Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  dayNumber  Int
+  title      String
+  date       String
+
+  activities Activity[]
+}
+
+model Activity {
+  id                        String  @id @default(cuid())
+  dayId                     String
+  day                       Day     @relation(fields: [dayId], references: [id], onDelete: Cascade)
+  time                      String
+  activity                  String
+  location                  String
+  cost                      Float
+  duration                  String
+  type                      String
+  walkingDistanceMeters     Float?
+  expectedCrowd             String?
+  weatherConstraint         String?
+  bookingStatus             String  @default("not_required")
+  bookingId                 String?
+  openingHours              String?
+  transportFromPreviousJson String  @default("null")
+  bufferMinutesAfter        Int     @default(0)
+  warning                   String?
+}
+
+model Booking {
+  id              String   @id @default(cuid())
+  userId          String
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId          String
+  trip            Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  type            String
+  title           String
+  provider        String
+  referenceNumber String
+  cost            Float
+  bookingTime     DateTime @default(now())
+  detailsJson     String   @default("{}")
+  status          String   @default("Planned")
+  bookingLinkUrl  String?
+}
+
+model Expense {
+  id            String   @id @default(cuid())
+  userId        String
+  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId        String
+  trip          Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  title         String
+  amount        Float
+  category      String
+  timestamp     DateTime @default(now())
+  paymentMethod String   @default("Cash")
+}
+
+model Companion {
+  id                 String  @id @default(cuid())
+  name               String
+  age                Int
+  gender             String
+  avatar             String
+  languagesJson       String @default("[]")
+  interestsJson       String @default("[]")
+  travelStyle        String
+  verificationStatus String
+  rating             Float
+  trustScore         Int
+
+  matches  Match[]
+  messages Message[]
+}
+
+model Match {
+  id                 String    @id @default(cuid())
+  userId             String
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companionId        String
+  companion          Companion @relation(fields: [companionId], references: [id], onDelete: Cascade)
+  matchPercentage     Int
+  sharedInterestsJson String    @default("[]")
+  status             String    @default("none")
+
+  @@unique([userId, companionId])
+}
+
+model Message {
+  id          String    @id @default(cuid())
+  userId      String
+  user        User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companionId String
+  companion   Companion @relation(fields: [companionId], references: [id], onDelete: Cascade)
+  senderId    String
+  text        String
+  timestamp   DateTime  @default(now())
+}
+
+model SafetyProfile {
+  id                 String   @id @default(cuid())
+  userId             String   @unique
+  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isSOSActive        Boolean  @default(false)
+  sosTriggerTime     DateTime?
+  liveLocationShared Boolean  @default(false)
+  nearestSafeZone    String   @default("")
+  contactsJson       String   @default("[]")
+}
+
+model Alert {
+  id                  String   @id @default(cuid())
+  tripId              String
+  trip                Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  type                String
+  severity            String
+  message             String
+  affectedActivityId  String?
+  suggestedAlternative String?
+  timestamp           DateTime @default(now())
+  isApplied           Boolean  @default(false)
+}
