@@ -3,6 +3,6 @@
   "outputDirectory": "dist",
   "framework": "vite",
   "rewrites": [
-    { "source": "/api/(.*)", "destination": "https://PLACEHOLDER-RENDER-URL.onrender.com/api/$1" }
+    { "source": "/api/(.*)", "destination": "https://travel-saathi-api.onrender.com/api/$1" }
   ]
 }
