@@ -132,7 +132,7 @@ export default function Signup() {
             <div>
               <label htmlFor="name" className="label">Full name</label>
               <div className="relative">
-                <User className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" aria-hidden="true" />
+                <User className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-300" aria-hidden="true" />
                 <input
                   id="name"
                   type="text"
@@ -141,7 +141,7 @@ export default function Signup() {
                   value={formData.name}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className={`input pl-11 ${errors.name && touched.name ? "input-error" : ""}`}
+                  className={`input pl-12 ${errors.name && touched.name ? "input-error" : ""}`}
                   placeholder="Alex Johnson"
                   disabled={loading}
                   aria-invalid={errors.name && touched.name ? "true" : "false"}
@@ -157,7 +157,7 @@ export default function Signup() {
             <div>
               <label htmlFor="email" className="label">Email address</label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" aria-hidden="true" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-300" aria-hidden="true" />
                 <input
                   id="email"
                   type="email"
@@ -166,7 +166,7 @@ export default function Signup() {
                   value={formData.email}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className={`input pl-11 ${errors.email && touched.email ? "input-error" : ""}`}
+                  className={`input pl-12 ${errors.email && touched.email ? "input-error" : ""}`}
                   placeholder="you@example.com"
                   disabled={loading}
                   aria-invalid={errors.email && touched.email ? "true" : "false"}
@@ -182,7 +182,7 @@ export default function Signup() {
             <div>
               <label htmlFor="password" className="label">Password</label>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" aria-hidden="true" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-300" aria-hidden="true" />
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -191,7 +191,7 @@ export default function Signup() {
                   value={formData.password}
                   onChange={handleChange}
                   onBlur={handleBlur}
-                  className={`input pl-11 pr-11 ${errors.password && touched.password ? "input-error" : ""}`}
+                  className={`input pl-12 pr-11 ${errors.password && touched.password ? "input-error" : ""}`}
                   placeholder="Create a strong password"
                   disabled={loading}
                   aria-invalid={errors.password && touched.password ? "true" : "false"}
@@ -200,7 +200,7 @@ export default function Signup() {
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-400 hover:text-neutral-600"
+                  className="absolute right-4 top-1/2 -translate-y-1/2 text-neutral-300 hover:text-neutral-500"
                   aria-label={showPassword ? "Hide password" : "Show password"}
                   aria-pressed={showPassword}
                 >

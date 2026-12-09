@@ -62,7 +62,7 @@ export default function Login() {
             <div>
               <label htmlFor="email" className="label">Email address</label>
               <div className="relative">
-                <Mail className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" aria-hidden="true" />
+                <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-300" aria-hidden="true" />
                 <input
                   id="email"
                   type="email"
@@ -70,7 +70,7 @@ export default function Login() {
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   onBlur={() => validate()}
-                  className={`input pl-11 ${errors.email ? "input-error" : ""}`}
+                  className={`input pl-12 ${errors.email ? "input-error" : ""}`}
                   placeholder="you@example.com"
                   disabled={loading}
                   aria-invalid={errors.email ? "true" : "false"}
@@ -91,7 +91,7 @@ export default function Login() {
                 </Link>
               </div>
               <div className="relative">
-                <Lock className="absolute left-4 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-400" aria-hidden="true" />
+                <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-5 h-5 text-neutral-300" aria-hidden="true" />
                 <input
                   id="password"
                   type={showPassword ? "text" : "password"}
@@ -99,7 +99,7 @@ export default function Login() {
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   onBlur={() => validate()}
-                  className={`input pl-11 pr-11 ${errors.password ? "input-error" : ""}`}
+                  className={`input pl-12 pr-11 ${errors.password ? "input-error" : ""}`}
                   placeholder="••••••••"
                   disabled={loading}
                   aria-invalid={errors.password ? "true" : "false"}

@@ -176,6 +176,10 @@ export default function Landing() {
                     alt="Traveler with backpack sitting on suitcase"
                     className="w-full h-auto rounded-2xl shadow-xl object-cover"
                     style={{ maxHeight: "560px" }}
+                    crossOrigin="anonymous"
+                    onError={(e) => {
+                      e.currentTarget.src = "https://images.unsplash.com/photo-1488646953014-85cb44e25828?w=800&q=80";
+                    }}
                   />
                   {/* Decorative planes */}
                   <div className="absolute -top-10 -left-10 w-12 h-12 bg-orange-500 rounded-full flex items-center justify-center animate-bounce">
@@ -246,7 +250,15 @@ export default function Landing() {
                 {DESTINATIONS.map((dest, i) => (
                   <article key={i} className="group stagger-children" style={{ animationDelay: `${i * 100}ms` }}>
                     <div className="relative h-32 rounded-xl overflow-hidden mb-3 group-hover:scale-105 transition-transform duration-300">
-                      <img src={dest.image} alt={dest.name} className="w-full h-full object-cover" />
+                      <img
+                        src={dest.image}
+                        alt={dest.name}
+                        className="w-full h-full object-cover"
+                        crossOrigin="anonymous"
+                        onError={(e) => {
+                          e.currentTarget.src = "https://images.unsplash.com/photo-1469854423322-4ceb9e491c06?w=400&h=250&fit=crop";
+                        }}
+                      />
                       <div className="absolute inset-0 bg-black/20 group-hover:bg-black/10 transition-colors" />
                     </div>
                     <div className="flex justify-between items-start">
@@ -305,7 +317,15 @@ export default function Landing() {
                 ].map((t, i) => (
                   <div key={i} className="card p-6 stagger-children" style={{ animationDelay: `${i * 100}ms` }}>
                     <div className="flex items-center gap-3 mb-4">
-                      <img src={t.avatar} alt={t.name} className="w-10 h-10 rounded-full object-cover" />
+                      <img
+                        src={t.avatar}
+                        alt={t.name}
+                        className="w-10 h-10 rounded-full object-cover"
+                        crossOrigin="anonymous"
+                        onError={(e) => {
+                          e.currentTarget.src = "https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?w=100&h=100&fit=crop";
+                        }}
+                      />
                       <div>
                         <h4 className="font-medium text-neutral-900">{t.name}</h4>
                         <p className="text-xs text-neutral-500">{t.role}</p>
