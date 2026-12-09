@@ -69,7 +69,7 @@ export default function SafetySOSPanel({
         <div className="flex justify-between items-center mb-5 border-b border-slate-100 pb-3">
           <div className="flex items-center gap-2">
             <ShieldAlert className="w-5.5 h-5.5 text-red-600 animate-pulse" />
-            <h4 className="text-base font-extrabold text-slate-900">Safety & SOS Agent</h4>
+            <h4 className="text-base font-extrabold text-secondary-800">Safety & SOS Agent</h4>
           </div>
 
           <div className="flex items-center gap-2 bg-slate-50 border border-slate-150 p-1 rounded-xl">
@@ -79,8 +79,8 @@ export default function SafetySOSPanel({
                 onClick={() => setActiveTab(tab)}
                 className={`px-3 py-1 rounded-lg text-[10px] font-bold cursor-pointer transition-all ${
                   activeTab === tab
-                    ? "bg-slate-900 text-white shadow-sm"
-                    : "text-slate-600 hover:text-slate-900"
+                    ? "bg-secondary-800 text-white shadow-sm"
+                    : "text-slate-600 hover:text-secondary-800"
                 }`}
               >
                 {tab}
@@ -97,7 +97,7 @@ export default function SafetySOSPanel({
                   <span className="text-4xl font-extrabold font-mono">{countdown}</span>
                   <span className="text-[9px] font-bold uppercase tracking-wider mt-0.5">Countdown</span>
                 </div>
-                <h5 className="text-sm font-bold text-slate-800">Triggering SOS Emergency Services</h5>
+                <h5 className="text-sm font-bold text-secondary-700">Triggering SOS Emergency Services</h5>
                 <p className="text-[10px] text-slate-400 mt-0.5">Broadcasting real-time coordinates in {countdown}s</p>
                 <button
                   onClick={cancelSOSCountdown}
@@ -126,7 +126,7 @@ export default function SafetySOSPanel({
                   </a>
                   <button
                     onClick={() => onToggleSOS(false)}
-                    className="px-4 py-2 bg-slate-900 hover:bg-slate-800 text-white font-bold rounded-2xl text-xs cursor-pointer"
+                    className="px-4 py-2 bg-secondary-800 hover:bg-secondary-700 text-white font-bold rounded-2xl text-xs cursor-pointer"
                   >
                     Deactivate SOS
                   </button>
@@ -141,7 +141,7 @@ export default function SafetySOSPanel({
                   <AlertOctagon className="w-10 h-10 group-hover:animate-bounce" />
                   <span className="text-[10px] font-bold uppercase tracking-wider mt-1">SOS Panic</span>
                 </button>
-                <h5 className="text-sm font-bold text-slate-800">Trigger Emergency SOS</h5>
+                <h5 className="text-sm font-bold text-secondary-700">Trigger Emergency SOS</h5>
                 <p className="text-xs text-slate-500 max-w-xs mx-auto mt-1 leading-relaxed">
                   Hold down or click to trigger local safety agencies, women's cell outposts, and medical hotlines.
                 </p>
@@ -161,7 +161,7 @@ export default function SafetySOSPanel({
                   <span className="text-[8px] font-bold bg-slate-200 text-slate-700 px-1.5 py-0.2 rounded font-mono uppercase">
                     {contact.type}
                   </span>
-                  <h5 className="text-xs font-bold text-slate-800 mt-1">{contact.name}</h5>
+                  <h5 className="text-xs font-bold text-secondary-700 mt-1">{contact.name}</h5>
                   <p className="text-[9px] text-slate-400 mt-0.5 flex items-center gap-1">
                     <MapPin className="w-3 h-3" />
                     {contact.address.substring(0, 32)}... • {contact.distance}
@@ -171,7 +171,7 @@ export default function SafetySOSPanel({
                   href={`tel:${contact.phone}`}
                   className="w-8 h-8 rounded-xl bg-white border border-slate-150 flex items-center justify-center hover:bg-slate-100 text-slate-600 shrink-0 shadow-sm"
                 >
-                  <Phone className="w-3.5 h-3.5 text-emerald-600" />
+                  <Phone className="w-3.5 h-3.5 text-primary-600" />
                 </a>
               </div>
             ))}
@@ -179,16 +179,16 @@ export default function SafetySOSPanel({
         )}
 
         {activeTab === "Zones" && (
-          <div className="bg-slate-950 text-slate-200 border border-slate-800 rounded-2xl p-4 flex flex-col gap-3">
+          <div className="bg-secondary-900 text-slate-200 border border-secondary-700 rounded-2xl p-4 flex flex-col gap-3">
             <div className="flex items-center gap-2">
-              <LifeBuoy className="w-4.5 h-4.5 text-emerald-400" />
+              <LifeBuoy className="w-4.5 h-4.5 text-primary-400" />
               <h5 className="text-xs font-bold text-white uppercase tracking-wider">CCTV Guarded Safe Node</h5>
             </div>
             <p className="text-xs text-slate-300 leading-relaxed font-medium">
               Nearest verified secure safe zone point:
               <strong className="text-white block mt-1">{nearestSafeZone}</strong>
             </p>
-            <div className="text-[10px] text-slate-400 leading-relaxed pt-2.5 border-t border-slate-900">
+            <div className="text-[10px] text-slate-400 leading-relaxed pt-2.5 border-t border-secondary-800">
               *Safe zones are 24/7 CCTV guarded police kiosks equipped with automatic emergency call terminals.
             </div>
           </div>
@@ -200,7 +200,7 @@ export default function SafetySOSPanel({
         <div className="flex items-center gap-2">
           <Share2 className="w-4 h-4 text-slate-400" />
           <div>
-            <h5 className="text-xs font-bold text-slate-800">Broadcast Coordinates</h5>
+            <h5 className="text-xs font-bold text-secondary-700">Broadcast Coordinates</h5>
             <p className="text-[9px] text-slate-400 font-mono">Secured 256-bit location sharing</p>
           </div>
         </div>
@@ -208,7 +208,7 @@ export default function SafetySOSPanel({
         <button
           onClick={() => onToggleLocationShare(!liveLocationShared)}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
-            liveLocationShared ? "bg-emerald-500" : "bg-slate-200"
+            liveLocationShared ? "bg-primary-500" : "bg-slate-200"
           }`}
         >
           <span

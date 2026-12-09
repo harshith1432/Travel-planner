@@ -70,11 +70,11 @@ export default function MapVisualizer({
   ];
 
   return (
-    <div className="relative bg-slate-900 border border-slate-800 rounded-3xl overflow-hidden h-[440px] shadow-xl group">
+    <div className="relative bg-secondary-800 border border-secondary-700 rounded-3xl overflow-hidden h-[440px] shadow-xl group">
       {/* HUD Header */}
       <div className="absolute top-4 left-4 right-4 z-10 flex justify-between items-center pointer-events-none">
-        <div className="bg-slate-950/90 border border-slate-800 rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-lg pointer-events-auto backdrop-blur-md">
-          <Compass className="w-5 h-5 text-emerald-400 animate-spin-slow" />
+        <div className="bg-secondary-900/90 border border-secondary-700 rounded-2xl px-3.5 py-2 flex items-center gap-2.5 shadow-lg pointer-events-auto backdrop-blur-md">
+          <Compass className="w-5 h-5 text-primary-400 animate-spin-slow" />
           <div>
             <h4 className="text-xs font-semibold text-white uppercase tracking-wider">Tactical GPS Radar</h4>
             <p className="text-[10px] text-slate-400 font-mono">
@@ -90,8 +90,8 @@ export default function MapVisualizer({
               onClick={() => setActiveLayer(layer)}
               className={`px-3 py-1.5 rounded-xl text-xs font-medium transition-all cursor-pointer ${
                 activeLayer === layer
-                  ? "bg-emerald-500 text-slate-950 shadow-md shadow-emerald-500/20"
-                  : "bg-slate-950/80 hover:bg-slate-800 text-slate-300 border border-slate-800"
+                  ? "bg-primary-500 text-secondary-900 shadow-md shadow-primary-500/20"
+                  : "bg-secondary-900/80 hover:bg-secondary-700 text-slate-300 border border-secondary-700"
               }`}
             >
               {layer.charAt(0).toUpperCase() + layer.slice(1)}
@@ -101,11 +101,11 @@ export default function MapVisualizer({
       </div>
 
       {/* Vector Canvas/SVG Map */}
-      <div className="w-full h-full bg-slate-950 relative overflow-hidden flex items-center justify-center">
+      <div className="w-full h-full bg-secondary-900 relative overflow-hidden flex items-center justify-center">
         {/* Radar concentric circular grid */}
-        <div className="absolute w-[500px] h-[500px] border border-slate-900/40 rounded-full pointer-events-none" />
-        <div className="absolute w-[350px] h-[350px] border border-slate-900/30 rounded-full pointer-events-none" />
-        <div className="absolute w-[200px] h-[200px] border border-slate-900/20 rounded-full pointer-events-none" />
+        <div className="absolute w-[500px] h-[500px] border border-secondary-800/40 rounded-full pointer-events-none" />
+        <div className="absolute w-[350px] h-[350px] border border-secondary-800/30 rounded-full pointer-events-none" />
+        <div className="absolute w-[200px] h-[200px] border border-secondary-800/20 rounded-full pointer-events-none" />
 
         {/* SOS active radar pulse */}
         {sosActive && (
@@ -207,9 +207,9 @@ export default function MapVisualizer({
 
         {/* Selected Pin HUD Card */}
         {selectedPin && (
-          <div className="absolute bottom-4 left-4 right-4 bg-slate-950/95 border border-slate-800 rounded-2xl p-3 shadow-2xl flex items-center justify-between">
+          <div className="absolute bottom-4 left-4 right-4 bg-secondary-900/95 border border-secondary-700 rounded-2xl p-3 shadow-2xl flex items-center justify-between">
             <div>
-              <span className="text-[9px] font-mono uppercase bg-slate-900 border border-slate-800 px-2 py-0.5 rounded-md text-emerald-400">
+              <span className="text-[9px] font-mono uppercase bg-secondary-800 border border-secondary-700 px-2 py-0.5 rounded-md text-primary-400">
                 Radar Lock
               </span>
               <h5 className="text-sm font-semibold text-white mt-1">{selectedPin}</h5>
@@ -221,7 +221,7 @@ export default function MapVisualizer({
             </div>
             <button
               onClick={() => setSelectedPin(null)}
-              className="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg bg-slate-900 hover:bg-slate-850"
+              className="text-slate-400 hover:text-white text-xs px-2.5 py-1 rounded-lg bg-secondary-800 hover:bg-slate-850"
             >
               Dismiss
             </button>
@@ -246,13 +246,13 @@ export default function MapVisualizer({
       <div className="absolute bottom-4 right-4 flex flex-col gap-1.5 z-10">
         <button
           onClick={() => setZoomLevel((z) => Math.min(z + 0.2, 2))}
-          className="w-8 h-8 rounded-xl bg-slate-950/90 border border-slate-800 text-white flex items-center justify-center hover:bg-slate-800 text-lg cursor-pointer font-bold"
+          className="w-8 h-8 rounded-xl bg-secondary-900/90 border border-secondary-700 text-white flex items-center justify-center hover:bg-secondary-700 text-lg cursor-pointer font-bold"
         >
           +
         </button>
         <button
           onClick={() => setZoomLevel((z) => Math.max(z - 0.2, 0.8))}
-          className="w-8 h-8 rounded-xl bg-slate-950/90 border border-slate-800 text-white flex items-center justify-center hover:bg-slate-800 text-lg cursor-pointer font-bold"
+          className="w-8 h-8 rounded-xl bg-secondary-900/90 border border-secondary-700 text-white flex items-center justify-center hover:bg-secondary-700 text-lg cursor-pointer font-bold"
         >
           −
         </button>

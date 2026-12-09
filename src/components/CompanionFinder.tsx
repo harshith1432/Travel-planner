@@ -91,7 +91,7 @@ export default function CompanionFinder({
 
               <div>
                 <div className="flex items-center gap-1.5">
-                  <h4 className="text-sm font-bold text-slate-900">{activeCompanion.name}</h4>
+                  <h4 className="text-sm font-bold text-secondary-800">{activeCompanion.name}</h4>
                   <span className="text-[9px] bg-sky-50 border border-sky-100 px-1.5 py-0.2 rounded-md text-sky-700 font-bold flex items-center gap-0.5">
                     <ShieldCheck className="w-3 h-3 text-sky-500" /> Verified
                   </span>
@@ -103,7 +103,7 @@ export default function CompanionFinder({
             </div>
 
             <div className="flex items-center gap-2">
-              <span className="text-xs font-semibold bg-emerald-50 text-emerald-700 border border-emerald-100 px-3 py-1 rounded-xl">
+              <span className="text-xs font-semibold bg-primary-50 text-primary-700 border border-primary-100 px-3 py-1 rounded-xl">
                 {getMatchPercentage(activeCompanion.id)}% Match
               </span>
             </div>
@@ -126,7 +126,7 @@ export default function CompanionFinder({
                   <div key={msg.id} className={`flex flex-col max-w-[80%] ${isUser ? "self-end items-end" : "self-start items-start"}`}>
                     <div
                       className={`px-4 py-2.5 rounded-2xl text-xs leading-relaxed font-medium shadow-sm ${
-                        isUser ? "bg-slate-900 text-white rounded-tr-none" : "bg-white border border-slate-150 text-slate-800 rounded-tl-none"
+                        isUser ? "bg-secondary-800 text-white rounded-tr-none" : "bg-white border border-slate-150 text-secondary-700 rounded-tl-none"
                       }`}
                     >
                       {msg.text}
@@ -147,11 +147,11 @@ export default function CompanionFinder({
               placeholder={`Send message to ${activeCompanion.name.split(" ")[0]}...`}
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-150 rounded-2xl text-xs text-slate-800 focus:outline-none focus:ring-1 focus:ring-slate-950 placeholder-slate-400 font-medium"
+              className="flex-1 px-4 py-2.5 bg-slate-50 border border-slate-150 rounded-2xl text-xs text-secondary-700 focus:outline-none focus:ring-1 focus:ring-secondary-900 placeholder-slate-400 font-medium"
             />
             <button
               type="submit"
-              className="w-10 h-10 bg-slate-900 hover:bg-slate-800 text-white rounded-2xl flex items-center justify-center transition-colors cursor-pointer shadow-sm shrink-0"
+              className="w-10 h-10 bg-secondary-800 hover:bg-secondary-700 text-white rounded-2xl flex items-center justify-center transition-colors cursor-pointer shadow-sm shrink-0"
             >
               <Send className="w-4 h-4" />
             </button>
@@ -162,13 +162,13 @@ export default function CompanionFinder({
         <div className="flex flex-col h-full bg-white">
           <div className="p-4.5 border-b border-slate-100 flex justify-between items-center shrink-0 bg-slate-50/50">
             <div>
-              <h4 className="text-sm font-bold text-slate-900 flex items-center gap-1.5">
-                <Users className="w-4 h-4 text-emerald-500" />
+              <h4 className="text-sm font-bold text-secondary-800 flex items-center gap-1.5">
+                <Users className="w-4 h-4 text-primary-500" />
                 Saathi Matchmaker
               </h4>
               <p className="text-[10px] text-slate-500">Find companions traversing the same path & timing</p>
             </div>
-            <div className="bg-emerald-50 border border-emerald-100 rounded-xl px-2.5 py-1 text-[10px] font-bold text-emerald-700 flex items-center gap-1">
+            <div className="bg-primary-50 border border-primary-100 rounded-xl px-2.5 py-1 text-[10px] font-bold text-primary-700 flex items-center gap-1">
               <Sparkles className="w-3.5 h-3.5" /> 3 Co-Travelers Online
             </div>
           </div>
@@ -197,8 +197,8 @@ export default function CompanionFinder({
 
                     <div>
                       <div className="flex items-center gap-1.5">
-                        <h5 className="text-xs font-bold text-slate-900">{comp.name}</h5>
-                        <span className="text-[8px] bg-slate-900 border border-slate-800 px-1.5 py-0.2 rounded-md text-slate-200 font-bold flex items-center gap-0.5">
+                        <h5 className="text-xs font-bold text-secondary-800">{comp.name}</h5>
+                        <span className="text-[8px] bg-secondary-800 border border-secondary-700 px-1.5 py-0.2 rounded-md text-slate-200 font-bold flex items-center gap-0.5">
                           {comp.verificationStatus}
                         </span>
                       </div>
@@ -218,7 +218,7 @@ export default function CompanionFinder({
                         {interests.map((interest, idx) => (
                           <span
                             key={idx}
-                            className="text-[9px] bg-emerald-50 text-emerald-700 border border-emerald-100 px-2 py-0.5 rounded-full font-bold"
+                            className="text-[9px] bg-primary-50 text-primary-700 border border-primary-100 px-2 py-0.5 rounded-full font-bold"
                           >
                             {interest}
                           </span>
@@ -231,7 +231,7 @@ export default function CompanionFinder({
                   <div className="flex sm:flex-col items-end gap-2.5 justify-between w-full sm:w-auto sm:border-l sm:border-slate-100 sm:pl-5">
                     <div className="text-left sm:text-right">
                       <span className="text-[9px] text-slate-400 block font-mono">Match Factor</span>
-                      <span className="text-xs font-extrabold text-emerald-600 bg-emerald-50 px-2 py-0.5 rounded-lg border border-emerald-100 inline-block mt-0.5">
+                      <span className="text-xs font-extrabold text-primary-600 bg-primary-50 px-2 py-0.5 rounded-lg border border-primary-100 inline-block mt-0.5">
                         {pct}% Compatible
                       </span>
                     </div>
@@ -239,7 +239,7 @@ export default function CompanionFinder({
                     {status === "none" && (
                       <button
                         onClick={() => onMatchAction(comp.id, "request")}
-                        className="px-4 py-2 bg-slate-950 hover:bg-slate-800 text-white rounded-2xl text-[10px] font-bold transition-all cursor-pointer shadow-sm"
+                        className="px-4 py-2 bg-secondary-900 hover:bg-secondary-700 text-white rounded-2xl text-[10px] font-bold transition-all cursor-pointer shadow-sm"
                       >
                         Request Match
                       </button>
@@ -261,7 +261,7 @@ export default function CompanionFinder({
                         </button>
                         <button
                           onClick={() => onMatchAction(comp.id, "accept")}
-                          className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-600 text-slate-950 font-bold rounded-xl text-[10px] cursor-pointer shadow-sm"
+                          className="px-3.5 py-1.5 bg-primary-500 hover:bg-primary-600 text-secondary-900 font-bold rounded-xl text-[10px] cursor-pointer shadow-sm"
                         >
                           Accept
                         </button>
@@ -271,9 +271,9 @@ export default function CompanionFinder({
                     {status === "accepted" && (
                       <button
                         onClick={() => setActiveCompanionId(comp.id)}
-                        className="px-4 py-2 bg-slate-950 hover:bg-slate-800 text-white rounded-2xl text-[10px] font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                        className="px-4 py-2 bg-secondary-900 hover:bg-secondary-700 text-white rounded-2xl text-[10px] font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
                       >
-                        <MessageSquare className="w-3.5 h-3.5 text-emerald-400" />
+                        <MessageSquare className="w-3.5 h-3.5 text-primary-400" />
                         Chat Now
                       </button>
                     )}

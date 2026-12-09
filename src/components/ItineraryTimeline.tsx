@@ -57,7 +57,7 @@ export default function ItineraryTimeline({
       case "Shopping":
         return <ShoppingBag className="w-4.5 h-4.5 text-pink-500" />;
       case "Sightseeing":
-        return <Camera className="w-4.5 h-4.5 text-emerald-500" />;
+        return <Camera className="w-4.5 h-4.5 text-primary-500" />;
       default:
         return <Activity className="w-4.5 h-4.5 text-slate-500" />;
     }
@@ -72,7 +72,7 @@ export default function ItineraryTimeline({
       case "Shopping":
         return "bg-pink-50 border-pink-100 text-pink-700";
       case "Sightseeing":
-        return "bg-emerald-50 border-emerald-100 text-emerald-700";
+        return "bg-primary-50 border-primary-100 text-primary-700";
       default:
         return "bg-slate-50 border-slate-100 text-slate-700";
     }
@@ -89,11 +89,11 @@ export default function ItineraryTimeline({
               onClick={() => setActiveDayIndex(idx)}
               className={`px-4.5 py-2.5 rounded-2xl text-sm font-semibold whitespace-nowrap transition-all flex items-center gap-2 cursor-pointer ${
                 activeDayIndex === idx
-                  ? "bg-slate-900 text-white shadow-md shadow-slate-900/10"
+                  ? "bg-secondary-800 text-white shadow-md shadow-secondary-800/10"
                   : "bg-white hover:bg-slate-50 text-slate-600 border border-slate-100"
               }`}
             >
-              <Sparkles className={`w-4 h-4 ${activeDayIndex === idx ? "text-emerald-400" : "text-slate-400"}`} />
+              <Sparkles className={`w-4 h-4 ${activeDayIndex === idx ? "text-primary-400" : "text-slate-400"}`} />
               Day {day.dayNumber}: {day.title.substring(0, 18)}...
             </button>
           ))}
@@ -104,10 +104,10 @@ export default function ItineraryTimeline({
       <div className="bg-white border border-slate-150/60 rounded-3xl p-5 shadow-sm">
         <div className="flex justify-between items-start gap-4">
           <div>
-            <span className="text-[10px] font-mono font-bold tracking-widest text-emerald-600 uppercase bg-emerald-50 border border-emerald-100 px-2.5 py-0.5 rounded-full">
+            <span className="text-[10px] font-mono font-bold tracking-widest text-primary-600 uppercase bg-primary-50 border border-primary-100 px-2.5 py-0.5 rounded-full">
               Day {activeDay.dayNumber} Schedule
             </span>
-            <h3 className="text-xl font-bold text-slate-900 mt-2">{activeDay.title}</h3>
+            <h3 className="text-xl font-bold text-secondary-800 mt-2">{activeDay.title}</h3>
             <p className="text-slate-500 text-xs flex items-center gap-1.5 mt-1 font-medium">
               <Calendar className="w-3.5 h-3.5 text-slate-400" />
               {activeDay.date}
@@ -115,7 +115,7 @@ export default function ItineraryTimeline({
           </div>
           <div className="text-right">
             <span className="text-xs text-slate-400 block font-mono">Simulated Duration</span>
-            <span className="text-sm font-bold text-slate-800 bg-slate-50 border border-slate-100 px-3 py-1 rounded-xl block mt-1">
+            <span className="text-sm font-bold text-secondary-700 bg-slate-50 border border-slate-100 px-3 py-1 rounded-xl block mt-1">
               {activeDay.activities?.length || 0} Key Milestones
             </span>
           </div>
@@ -129,13 +129,21 @@ export default function ItineraryTimeline({
           const isBookingAvailable = act.bookingStatus === "available";
           const isLoading = bookingLoading === act.id;
 
+          const leg = act.transportFromPrevious;
+
           return (
             <div key={act.id || idx} className="relative group/item">
+              {idx > 0 && leg && (
+                <div className="absolute -left-[31px] -top-6 flex items-center gap-1.5 text-[10px] font-medium text-secondary-400">
+                  <ArrowRight className="w-3 h-3" />
+                  {leg.mode} · {leg.distanceKm}km · {leg.estMinutes} min{leg.estCost > 0 ? ` · ₹${leg.estCost}` : ""}
+                </div>
+              )}
               {/* Timeline indicator node */}
               <div
                 className={`absolute -left-[37px] top-1 w-6.5 h-6.5 rounded-full border-4 flex items-center justify-center transition-all ${
                   isBooked
-                    ? "bg-emerald-500 border-emerald-100"
+                    ? "bg-primary-500 border-primary-100"
                     : "bg-white border-slate-300 group-hover/item:border-slate-500"
                 }`}
               >
@@ -148,7 +156,7 @@ export default function ItineraryTimeline({
                   {/* Left: Info Block */}
                   <div className="flex-1">
                     <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-xs font-bold text-slate-900 flex items-center gap-1.5 bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-xl">
+                      <span className="text-xs font-bold text-secondary-800 flex items-center gap-1.5 bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-xl">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         {act.time}
                       </span>
@@ -163,7 +171,7 @@ export default function ItineraryTimeline({
                       )}
                     </div>
 
-                    <h4 className="text-base font-bold text-slate-900 mt-2.5 group-hover/item:text-slate-900 transition-colors">
+                    <h4 className="text-base font-bold text-secondary-800 mt-2.5 group-hover/item:text-secondary-800 transition-colors">
                       {act.activity}
                     </h4>
 
@@ -190,14 +198,26 @@ export default function ItineraryTimeline({
                           {act.weatherConstraint}
                         </span>
                       )}
+                      {act.openingHours && (
+                        <span>
+                          <strong className="text-slate-700">Open:</strong> {act.openingHours}
+                        </span>
+                      )}
                     </div>
+
+                    {act.warning && (
+                      <div className="mt-2.5 text-xs text-amber-700 bg-amber-50 border border-amber-100 rounded-xl px-3 py-2 flex items-start gap-1.5">
+                        <AlertTriangle className="w-3.5 h-3.5 mt-0.5 flex-shrink-0 text-amber-500" />
+                        {act.warning}
+                      </div>
+                    )}
                   </div>
 
                   {/* Right: Booking Actions & Costs */}
                   <div className="flex md:flex-col items-end justify-between w-full md:w-auto md:border-l md:border-slate-100 md:pl-5 gap-3">
                     <div className="text-left md:text-right">
                       <span className="text-[10px] text-slate-400 uppercase tracking-wide block">Cost / Ticket</span>
-                      <span className="text-base font-extrabold text-slate-900">
+                      <span className="text-base font-extrabold text-secondary-800">
                         {act.cost > 0 ? `₹${act.cost}` : "Free Admission"}
                       </span>
                     </div>
@@ -206,11 +226,11 @@ export default function ItineraryTimeline({
                       <button
                         onClick={() => onBookItem(act)}
                         disabled={isLoading}
-                        className="px-4.5 py-2 rounded-2xl bg-slate-900 hover:bg-emerald-500 hover:text-slate-950 disabled:bg-slate-200 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed shadow-sm"
+                        className="px-4.5 py-2 rounded-2xl bg-secondary-800 hover:bg-primary-500 hover:text-secondary-900 disabled:bg-slate-200 text-white text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer disabled:cursor-not-allowed shadow-sm"
                       >
                         {isLoading ? (
                           <>
-                            <span className="w-3 h-3 border-2 border-slate-800 border-t-transparent rounded-full animate-spin" />
+                            <span className="w-3 h-3 border-2 border-secondary-700 border-t-transparent rounded-full animate-spin" />
                             Booking...
                           </>
                         ) : (
@@ -223,8 +243,8 @@ export default function ItineraryTimeline({
                     )}
 
                     {isBooked && (
-                      <span className="px-3.5 py-1.5 bg-emerald-50 border border-emerald-100 text-emerald-700 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
-                        <CheckCircle2 className="w-4 h-4 text-emerald-500" />
+                      <span className="px-3.5 py-1.5 bg-primary-50 border border-primary-100 text-primary-700 rounded-2xl text-xs font-bold flex items-center gap-1.5 shadow-sm">
+                        <CheckCircle2 className="w-4 h-4 text-primary-500" />
                         Ticket Active
                       </span>
                     )}
