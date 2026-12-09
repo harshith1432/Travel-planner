@@ -6,6 +6,7 @@
 import express from "express";
 import cookieParser from "cookie-parser";
 import path from "path";
+import fs from "fs";
 import { createServer as createViteServer } from "vite";
 import dotenv from "dotenv";
 
@@ -29,6 +30,24 @@ const PORT = Number(process.env.PORT) || 3000;
 app.use(express.json());
 app.use(cookieParser());
 
+// Deployed split: frontend (Vercel) proxies /api/* to this server via a rewrite,
+// which keeps auth cookies same-origin from the browser's perspective. This CORS
+// layer is a fallback for direct cross-origin calls (local testing, previews).
+const allowedOrigins = (process.env.CORS_ORIGIN || "").split(",").map((o) => o.trim()).filter(Boolean);
+app.use((req, res, next) => {
+  const origin = req.headers.origin;
+  if (origin && allowedOrigins.includes(origin)) {
+    res.setHeader("Access-Control-Allow-Origin", origin);
+    res.setHeader("Access-Control-Allow-Credentials", "true");
+    res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
+    res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+  }
+  if (req.method === "OPTIONS") return res.sendStatus(204);
+  next();
+});
+
+app.get("/api/health", (req, res) => res.json({ status: "ok" }));
+
 app.use("/api/auth", authRoutes);
 app.use("/api/trips", tripRoutes);
 app.use("/api", bookingsExpensesRoutes);
@@ -46,10 +65,15 @@ async function bootstrap() {
     app.use(vite.middlewares);
   } else {
     const distPath = path.join(projectRoot, "dist");
-    app.use(express.static(distPath));
-    app.get("*", (req, res) => {
-      res.sendFile(path.join(distPath, "index.html"));
-    });
+    const indexHtml = path.join(distPath, "index.html");
+    if (fs.existsSync(indexHtml)) {
+      // Combined deploy: this server also serves the built SPA.
+      app.use(express.static(distPath));
+      app.get("*", (req, res) => res.sendFile(indexHtml));
+    } else {
+      // API-only deploy (e.g. Render, with the frontend hosted separately on Vercel).
+      app.get("*", (req, res) => res.status(404).json({ error: "Not found. This is an API-only deployment." }));
+    }
   }
 
   app.listen(PORT, "0.0.0.0", () => {
