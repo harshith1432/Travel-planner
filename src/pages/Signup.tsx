@@ -50,7 +50,7 @@ export default function Signup() {
               required
               value={name}
               onChange={(e) => setName(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+              className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
               placeholder="Your name"
             />
           </div>
@@ -61,7 +61,7 @@ export default function Signup() {
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+              className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
               placeholder="you@example.com"
             />
           </div>
@@ -73,7 +73,7 @@ export default function Signup() {
               minLength={8}
               value={password}
               onChange={(e) => setPassword(e.target.value)}
-              className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+              className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
               placeholder="At least 8 characters"
             />
           </div>

@@ -162,7 +162,7 @@ export default function TripCreate() {
             value={description}
             onChange={(e) => setDescription(e.target.value)}
             placeholder="e.g. Weekend trip to Coorg under ₹3000, love nature and waterfalls"
-            className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary-300"
+            className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary-300"
             rows={2}
           />
           <button
@@ -186,7 +186,7 @@ export default function TripCreate() {
                 <input
                   value={currentLocation}
                   onChange={(e) => setCurrentLocation(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 />
               </div>
               <div>
@@ -194,7 +194,7 @@ export default function TripCreate() {
                 <input
                   value={destination}
                   onChange={(e) => setDestination(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 />
               </div>
             </div>
@@ -207,7 +207,7 @@ export default function TripCreate() {
                   max={30}
                   value={durationDays}
                   onChange={(e) => setDurationDays(Number(e.target.value) || 1)}
-                  className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 />
               </div>
               <div>
@@ -216,7 +216,7 @@ export default function TripCreate() {
                   type="time"
                   value={arrivalTime}
                   onChange={(e) => setArrivalTime(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 />
               </div>
               <div>
@@ -225,7 +225,7 @@ export default function TripCreate() {
                   type="time"
                   value={departureTime}
                   onChange={(e) => setDepartureTime(e.target.value)}
-                  className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 />
               </div>
             </div>
@@ -261,7 +261,7 @@ export default function TripCreate() {
                 type="number"
                 value={budget}
                 onChange={(e) => setBudget(Number(e.target.value) || 1000)}
-                className="mt-2 w-32 px-3 py-1.5 bg-sand-100 border border-sand-300 rounded-lg text-sm font-mono"
+                className="mt-2 w-32 px-3 py-1.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-lg text-sm font-mono"
               />
             </div>
             <div className="flex flex-wrap gap-2.5 mb-4">
@@ -335,7 +335,7 @@ export default function TripCreate() {
                 <select
                   value={mobilityConstraint}
                   onChange={(e) => setMobilityConstraint(e.target.value)}
-                  className="w-full px-3 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                  className="w-full px-3 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
                 >
                   {MOBILITY_OPTIONS.map((m) => (
                     <option key={m} value={m}>
@@ -352,7 +352,7 @@ export default function TripCreate() {
                 value={mustSeeText}
                 onChange={(e) => setMustSeeText(e.target.value)}
                 placeholder="e.g. Mysore Palace, Chamundi Hill"
-                className="w-full px-3.5 py-2.5 bg-sand-100 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
+                className="w-full px-3.5 py-2.5 bg-sand-100 text-secondary-800 placeholder:text-secondary-400 border border-sand-300 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-primary-300"
               />
             </div>
 
