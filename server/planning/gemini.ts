@@ -18,6 +18,8 @@ const activitySchema = {
     weatherConstraint: { type: Type.STRING },
     bookingStatus: { type: Type.STRING },
     openingHours: { type: Type.STRING },
+    lat: { type: Type.NUMBER },
+    lon: { type: Type.NUMBER },
     transportFromPrevious: {
       type: Type.OBJECT,
       properties: {
@@ -156,7 +158,7 @@ Generate 5 distinct plans with these exact conditions:
 4. PLAN D (Food Lover): Centered around iconic culinary spots paired with nearby sights.
 5. PLAN E (Photography Special): High photography-score scenic views timed for early morning or sunset light.
 
-For every activity: anchor fixed-opening-hours items first and fill the rest around them; sequence stops to minimize backtracking within a geographic cluster for the day; place breakfast 08:00-09:30, lunch 13:00-14:30, dinner 19:30-21:00 at whichever clustered stop is nearest; include a realistic "openingHours" string ("HH:MM-HH:MM") for every sightseeing/shopping stop and never schedule it outside that window; include a "transportFromPrevious" object on every activity with a plausible mode ("Walk" under 1.2km, "Auto"/"Metro" 1.2-8km, "Cab" beyond that or after dark in safety mode), distanceKm, estMinutes (with ~15-20% buffer built in), and estCost; keep each day's total scheduled time within ~10-11 hours; make the first and last day lighter (about 40% of normal activity count) if arrival/departure times cut into the day.
+For every activity: anchor fixed-opening-hours items first and fill the rest around them; sequence stops to minimize backtracking within a geographic cluster for the day; place breakfast 08:00-09:30, lunch 13:00-14:30, dinner 19:30-21:00 at whichever clustered stop is nearest; include a realistic "openingHours" string ("HH:MM-HH:MM") for every sightseeing/shopping stop and never schedule it outside that window; include a "transportFromPrevious" object on every activity with a plausible mode ("Walk" under 1.2km, "Auto"/"Metro" 1.2-8km, "Cab" beyond that or after dark in safety mode), distanceKm, estMinutes (with ~15-20% buffer built in), and estCost; keep each day's total scheduled time within ~10-11 hours; make the first and last day lighter (about 40% of normal activity count) if arrival/departure times cut into the day; include real-world "lat" and "lon" (decimal degrees) for every activity's actual location, used to plot the route and build real map/booking links — these must be genuine coordinates for the named place, not placeholders.
 
 Ensure all Indian local prices are realistic (street food ₹80-150, premium meals ₹400-800, budget hostels ₹450-800/night) so the TOTAL estimatedTotalCost fits within the ₹${inputs.budget} budget.
 

@@ -27,6 +27,8 @@ export async function materializeActivePlan(tripId: string, plan: GeneratedPlan)
             transportFromPreviousJson: toJson(act.transportFromPrevious ?? null),
             bufferMinutesAfter: act.bufferMinutesAfter ?? 0,
             warning: act.warning ?? null,
+            lat: act.lat ?? null,
+            lon: act.lon ?? null,
           })),
         },
       },
@@ -120,6 +122,8 @@ export async function serializeTrip(tripId: string) {
         transportFromPrevious: fromJson(act.transportFromPreviousJson, null),
         bufferMinutesAfter: act.bufferMinutesAfter,
         warning: act.warning,
+        lat: act.lat,
+        lon: act.lon,
       })),
     })),
     alerts: trip.alerts.map((a) => ({

@@ -29,6 +29,8 @@ export interface HotelRecord {
   rating: number;
   type: "Budget" | "Mid-range" | "Premium";
   amenities: string[];
+  lat: number;
+  lon: number;
 }
 
 export const LOCAL_ATTRACTIONS: Record<string, AttractionRecord[]> = {
@@ -85,21 +87,21 @@ export const LOCAL_FOOD: Record<string, FoodRecord[]> = {
 
 export const LOCAL_HOTELS: Record<string, HotelRecord[]> = {
   Bangalore: [
-    { name: "Laika Heritage Youth Hostel, Bengaluru", price: 450, rating: 4.6, type: "Budget", amenities: ["Free Wi-Fi", "Bunk Beds", "Social Lounge"] },
-    { name: "SaffronStay Metro Deluxe Budget Inn", price: 800, rating: 4.1, type: "Budget", amenities: ["AC", "Free Breakfast"] },
-    { name: "Radha Regent Electronic City", price: 3500, rating: 4.4, type: "Mid-range", amenities: ["AC", "Gym", "Restaurant", "Pool"] },
-    { name: "The Taj West End Heritage Gardens", price: 15000, rating: 4.9, type: "Premium", amenities: ["AC", "Spa", "Luxury Gardens", "Valet Parking"] },
+    { name: "Laika Heritage Youth Hostel, Bengaluru", price: 450, rating: 4.6, type: "Budget", amenities: ["Free Wi-Fi", "Bunk Beds", "Social Lounge"], lat: 12.9634, lon: 77.6039 },
+    { name: "SaffronStay Metro Deluxe Budget Inn", price: 800, rating: 4.1, type: "Budget", amenities: ["AC", "Free Breakfast"], lat: 12.9767, lon: 77.5713 },
+    { name: "Radha Regent Electronic City", price: 3500, rating: 4.4, type: "Mid-range", amenities: ["AC", "Gym", "Restaurant", "Pool"], lat: 12.8452, lon: 77.6602 },
+    { name: "The Taj West End Heritage Gardens", price: 15000, rating: 4.9, type: "Premium", amenities: ["AC", "Spa", "Luxury Gardens", "Valet Parking"], lat: 12.9869, lon: 77.5932 },
   ],
   Mysore: [
-    { name: "Zostel Mysore Heritage Palace", price: 500, rating: 4.7, type: "Budget", amenities: ["Free Wi-Fi", "Lounge", "Cycling Tours"] },
-    { name: "Roopa Elite Boutique Hotel", price: 2200, rating: 4.3, type: "Mid-range", amenities: ["AC", "Pool", "Restaurant"] },
-    { name: "Grand Mercure Palace View Mysore", price: 5500, rating: 4.6, type: "Premium", amenities: ["AC", "Rooftop Pool", "Spa", "Free Parking"] },
-    { name: "Lalitha Mahal Royal Palace Hotel", price: 8500, rating: 4.5, type: "Premium", amenities: ["AC", "Royal Suites", "Tennis Courts"] },
+    { name: "Zostel Mysore Heritage Palace", price: 500, rating: 4.7, type: "Budget", amenities: ["Free Wi-Fi", "Lounge", "Cycling Tours"], lat: 12.3095, lon: 76.6553 },
+    { name: "Roopa Elite Boutique Hotel", price: 2200, rating: 4.3, type: "Mid-range", amenities: ["AC", "Pool", "Restaurant"], lat: 12.3156, lon: 76.6586 },
+    { name: "Grand Mercure Palace View Mysore", price: 5500, rating: 4.6, type: "Premium", amenities: ["AC", "Rooftop Pool", "Spa", "Free Parking"], lat: 12.3009, lon: 76.6476 },
+    { name: "Lalitha Mahal Royal Palace Hotel", price: 8500, rating: 4.5, type: "Premium", amenities: ["AC", "Royal Suites", "Tennis Courts"], lat: 12.2982, lon: 76.6912 },
   ],
   Coorg: [
-    { name: "Zostel Coorg Coffee Plantation (Madikeri)", price: 600, rating: 4.6, type: "Budget", amenities: ["Free Wi-Fi", "Campfire", "Hiking Trails"] },
-    { name: "Coorg Cliff Resort & Infinity Pool", price: 4500, rating: 4.4, type: "Mid-range", amenities: ["Infinity Pool", "AC", "Gym"] },
-    { name: "The Tamara Coorg Luxury Plantation", price: 18000, rating: 4.9, type: "Premium", amenities: ["Luxury Villas", "Spa", "Private Waterfalls"] },
+    { name: "Zostel Coorg Coffee Plantation (Madikeri)", price: 600, rating: 4.6, type: "Budget", amenities: ["Free Wi-Fi", "Campfire", "Hiking Trails"], lat: 12.4218, lon: 75.7392 },
+    { name: "Coorg Cliff Resort & Infinity Pool", price: 4500, rating: 4.4, type: "Mid-range", amenities: ["Infinity Pool", "AC", "Gym"], lat: 12.3842, lon: 75.7312 },
+    { name: "The Tamara Coorg Luxury Plantation", price: 18000, rating: 4.9, type: "Premium", amenities: ["Luxury Villas", "Spa", "Private Waterfalls"], lat: 12.3689, lon: 75.9015 },
   ],
 };
 

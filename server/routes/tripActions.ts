@@ -2,11 +2,13 @@ import { Router } from "express";
 import { prisma, fromJson, toJson } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
 import { requireTripOwnership, type TripScopedRequest } from "../middleware/trip.js";
-import type { BudgetSuggestion } from "../planning/types.js";
+import type { BudgetSuggestion, GeneratedPlan } from "../planning/types.js";
 
 const router = Router({ mergeParams: true });
 router.use("/trips/:tripId/alerts/:alertId/apply", requireAuth, requireTripOwnership);
 router.use("/trips/:tripId/budget/apply-savings", requireAuth, requireTripOwnership);
+router.use("/trips/:tripId/activities/import", requireAuth, requireTripOwnership);
+router.use("/trips/:tripId/activities/:activityId", requireAuth, requireTripOwnership);
 
 router.post("/trips/:tripId/alerts/:alertId/apply", async (req: TripScopedRequest, res) => {
   const alert = await prisma.alert.findUnique({ where: { id: req.params.alertId } });
@@ -73,6 +75,63 @@ router.post("/trips/:tripId/budget/apply-savings", async (req: TripScopedRequest
   await prisma.trip.update({ where: { id: trip.id }, data: { budgetOptimizationJson: toJson(budgetOpt) } });
   await recomputeTripTotals(trip.id);
 
+  res.json({ status: "success" });
+});
+
+// Add an activity from one of the alternative generated plans into the currently active plan's day.
+router.post("/trips/:tripId/activities/import", async (req: TripScopedRequest, res) => {
+  const { fromPlanType, activityId, targetDayNumber } = req.body;
+  const trip = req.trip!;
+  const alternatives = fromJson<GeneratedPlan[]>(trip.alternativePlansJson, []);
+  const sourcePlan = alternatives.find((p) => p.planType === fromPlanType);
+  if (!sourcePlan) return res.status(404).json({ error: "Source plan not found." });
+
+  let sourceActivity: any = null;
+  for (const day of sourcePlan.dayByDay) {
+    const found = day.activities.find((a: any) => a.id === activityId);
+    if (found) {
+      sourceActivity = found;
+      break;
+    }
+  }
+  if (!sourceActivity) return res.status(404).json({ error: "Activity not found in that plan." });
+
+  const targetDay = await prisma.day.findFirst({ where: { tripId: trip.id, dayNumber: Number(targetDayNumber) } });
+  if (!targetDay) return res.status(404).json({ error: "Target day not found in your current plan." });
+
+  const created = await prisma.activity.create({
+    data: {
+      dayId: targetDay.id,
+      time: sourceActivity.time,
+      activity: sourceActivity.activity,
+      location: sourceActivity.location,
+      cost: sourceActivity.cost,
+      duration: sourceActivity.duration,
+      type: sourceActivity.type,
+      walkingDistanceMeters: sourceActivity.walkingDistanceMeters ?? null,
+      expectedCrowd: sourceActivity.expectedCrowd ?? null,
+      weatherConstraint: sourceActivity.weatherConstraint ?? null,
+      bookingStatus: "not_required",
+      openingHours: sourceActivity.openingHours ?? null,
+      transportFromPreviousJson: toJson(sourceActivity.transportFromPrevious ?? null),
+      lat: sourceActivity.lat ?? null,
+      lon: sourceActivity.lon ?? null,
+      warning: `Added from Plan ${fromPlanType} — ${sourceActivity.warning || "double-check it fits your day's timing."}`,
+    },
+  });
+
+  await recomputeTripTotals(trip.id);
+  res.json({ status: "success", activity: created });
+});
+
+// Remove an activity from the currently active plan.
+router.delete("/trips/:tripId/activities/:activityId", async (req: TripScopedRequest, res) => {
+  const activity = await prisma.activity.findUnique({ where: { id: req.params.activityId }, include: { day: true } });
+  if (!activity || activity.day.tripId !== req.trip!.id) {
+    return res.status(404).json({ error: "Activity not found." });
+  }
+  await prisma.activity.delete({ where: { id: activity.id } });
+  await recomputeTripTotals(req.trip!.id);
   res.json({ status: "success" });
 });
 

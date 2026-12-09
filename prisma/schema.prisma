@@ -105,6 +105,8 @@ model Activity {
   transportFromPreviousJson String  @default("null")
   bufferMinutesAfter        Int     @default(0)
   warning                   String?
+  lat                       Float?
+  lon                       Float?
 }
 
 model Booking {

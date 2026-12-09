@@ -50,6 +50,8 @@ export interface ActivityItem {
   transportFromPrevious?: TransportLeg | null;
   bufferMinutesAfter?: number;
   warning?: string;
+  lat?: number | null;
+  lon?: number | null;
 }
 
 export interface DayItinerary {
@@ -82,6 +84,8 @@ export interface AccommodationOption {
   distanceFromCenter: string;
   status: "Available" | "Booked";
   bookingId?: string;
+  lat?: number;
+  lon?: number;
 }
 
 export interface BudgetSavingsSuggestion {

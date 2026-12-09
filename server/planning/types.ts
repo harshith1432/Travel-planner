@@ -54,6 +54,8 @@ export interface HotelOption {
   locationDescription: string;
   distanceFromCenter: string;
   status: string;
+  lat?: number;
+  lon?: number;
 }
 
 export interface BudgetSuggestion {

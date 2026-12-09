@@ -80,6 +80,8 @@ function buildDay(params: DayBuildParams): PlanDay {
     bookingStatus: "not_required",
     openingHours: "07:00-11:00",
     indoor: true,
+    lat: lastPoint.lat,
+    lon: lastPoint.lon,
     transportFromPrevious: breakfastLeg,
     bufferMinutesAfter: 5,
   });
@@ -143,6 +145,8 @@ function buildDay(params: DayBuildParams): PlanDay {
     bookingStatus: "not_required",
     openingHours: "12:00-15:30",
     indoor: true,
+    lat: lastPoint.lat,
+    lon: lastPoint.lon,
     transportFromPrevious: lunchLeg,
     bufferMinutesAfter: 5,
   });
@@ -167,6 +171,8 @@ function buildDay(params: DayBuildParams): PlanDay {
         weatherConstraint: "Indoor dining",
         bookingStatus: "not_required",
         indoor: true,
+        lat: lastPoint.lat,
+        lon: lastPoint.lon,
         transportFromPrevious: snackLeg,
         bufferMinutesAfter: 5,
       });
@@ -192,6 +198,8 @@ function buildDay(params: DayBuildParams): PlanDay {
     bookingStatus: "not_required",
     openingHours: "19:00-22:30",
     indoor: true,
+    lat: lastPoint.lat,
+    lon: lastPoint.lon,
     transportFromPrevious: dinnerLeg,
     bufferMinutesAfter: 0,
   });
@@ -381,6 +389,8 @@ export function generateOptimizedPlansLocal(inputs: PlanningInputs): GeneratedPl
           locationDescription: `Centrally situated in prime ${inputs.destination} locality`,
           distanceFromCenter: "1.2 km",
           status: "Available",
+          lat: selectedHotel.lat,
+          lon: selectedHotel.lon,
         },
       ],
       budgetOptimization: {

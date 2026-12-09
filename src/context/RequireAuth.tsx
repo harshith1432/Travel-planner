@@ -9,8 +9,8 @@ export default function RequireAuth({ children }: { children: ReactNode }) {
 
   if (loading) {
     return (
-      <div className="min-h-screen flex items-center justify-center bg-sand-100">
-        <Compass className="w-6 h-6 text-primary-500 animate-spin" />
+      <div className="min-h-screen flex items-center justify-center bg-neutral-50">
+        <div className="w-10 h-10 border-3 border-primary-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }

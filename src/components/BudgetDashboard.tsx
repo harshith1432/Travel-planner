@@ -1,9 +1,4 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
-import React, { useState } from "react";
+import React, { useState, useMemo } from "react";
 import {
   Wallet,
   PiggyBank,
@@ -14,6 +9,8 @@ import {
   DollarSign,
   Plus,
   Zap,
+  CreditCard,
+  Receipt,
 } from "lucide-react";
 import { ExpenseItem, BudgetSavingsSuggestion } from "../types";
 
@@ -28,6 +25,17 @@ interface BudgetDashboardProps {
   onAddManualExpense: (title: string, amount: number, category: any) => void;
 }
 
+const CATEGORIES = ["Food", "Hotel", "Transport", "Tickets", "Shopping", "Other"] as const;
+
+const CATEGORY_CONFIG = {
+  Food: { icon: Receipt, color: "orange", bg: "bg-orange-100", text: "text-orange-600" },
+  Hotel: { icon: CreditCard, color: "sky", bg: "bg-sky-100", text: "text-sky-600" },
+  Transport: { icon: DollarSign, color: "indigo", bg: "bg-indigo-100", text: "text-indigo-600" },
+  Tickets: { icon: Sparkles, color: "primary", bg: "bg-primary-100", text: "text-primary-600" },
+  Shopping: { icon: PiggyBank, color: "pink", bg: "bg-pink-100", text: "text-pink-600" },
+  Other: { icon: Info, color: "neutral", bg: "bg-neutral-100", text: "text-neutral-600" },
+} as const;
+
 export default function BudgetDashboard({
   totalBudget = 1000,
   estimatedCost = 0,
@@ -40,20 +48,23 @@ export default function BudgetDashboard({
 }: BudgetDashboardProps) {
   const [manualTitle, setManualTitle] = useState("");
   const [manualAmount, setManualAmount] = useState("");
-  const [manualCategory, setManualCategory] = useState<"Food" | "Shopping" | "Hotel" | "Transport" | "Tickets" | "Other">("Food");
+  const [manualCategory, setManualCategory] = useState<typeof CATEGORIES[number]>("Food");
   const [showAddForm, setShowAddForm] = useState(false);
 
   const spentPercentage = Math.min(100, Math.round((estimatedCost / totalBudget) * 100));
+  const budgetStatus = spentPercentage > 90 ? "danger" : spentPercentage > 75 ? "warning" : "success";
 
-  // Category Aggregation
-  const categories = ["Food", "Hotel", "Transport", "Tickets", "Shopping", "Other"] as const;
-  const categoryTotals = categories.reduce((acc, cat) => {
-    const sum = expenses
-      .filter((e) => e.category === cat)
-      .reduce((s, item) => s + item.amount, 0);
-    acc[cat] = sum;
-    return acc;
-  }, {} as Record<string, number>);
+  const categoryTotals = useMemo(() =>
+    CATEGORIES.reduce((acc, cat) => {
+      const sum = expenses
+        .filter((e) => e.category === cat)
+        .reduce((s, item) => s + item.amount, 0);
+      acc[cat] = sum;
+      return acc;
+    }, {} as Record<string, number>)
+  , [expenses]);
+
+  const totalByCategory = Object.values(categoryTotals).reduce((a, b) => a + b, 0);
 
   const handleManualAdd = (e: React.FormEvent) => {
     e.preventDefault();
@@ -64,242 +75,276 @@ export default function BudgetDashboard({
     setShowAddForm(false);
   };
 
-  const getCategoryColor = (cat: string) => {
-    switch (cat) {
-      case "Food":
-        return "bg-orange-500";
-      case "Hotel":
-        return "bg-sky-500";
-      case "Transport":
-        return "bg-indigo-500";
-      case "Tickets":
-        return "bg-primary-500";
-      case "Shopping":
-        return "bg-pink-500";
-      default:
-        return "bg-slate-500";
-    }
-  };
-
   return (
     <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-      {/* Financial Meters HUD (Left Columns) */}
+      {/* Left: Financial Overview & Expenses */}
       <div className="lg:col-span-7 flex flex-col gap-6">
-        {/* Core Wallet Indicator Card */}
-        <div className="bg-secondary-900 border border-secondary-700 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden">
-          <div className="flex justify-between items-start">
+        {/* Wallet Card */}
+        <div className="card card-elevated p-6 bg-neutral-900 text-white relative overflow-hidden">
+          <div className="absolute inset-0 opacity-5">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/20 rounded-full blur-3xl" />
+            <div className="absolute bottom-0 left-0 w-48 h-48 bg-primary-500/10 rounded-full blur-3xl" />
+          </div>
+
+          <div className="relative flex justify-between items-start">
             <div className="flex items-center gap-3">
-              <div className="w-11 h-11 bg-secondary-800 border border-secondary-700 rounded-2xl flex items-center justify-center">
-                <Wallet className="w-5.5 h-5.5 text-primary-400" />
+              <div className="w-12 h-12 rounded-2xl bg-neutral-800 border border-neutral-700 flex items-center justify-center">
+                <Wallet className="w-6 h-6 text-primary-400" />
               </div>
               <div>
-                <h4 className="text-slate-400 text-xs font-mono tracking-wider uppercase">Active Wallet Limit</h4>
-                <p className="text-2xl font-extrabold tracking-tight mt-0.5">₹{totalBudget}</p>
+                <p className="text-neutral-400 text-xs font-mono tracking-wider uppercase">Active Wallet Limit</p>
+                <p className="text-3xl font-extrabold tracking-tight mt-1">₹{totalBudget.toLocaleString()}</p>
               </div>
             </div>
 
             <div className="text-right">
-              <span className="text-xs text-slate-500 block font-mono">Status</span>
-              <span className="text-xs font-bold text-primary-400 bg-primary-950/60 border border-primary-900 px-2.5 py-0.5 rounded-full mt-1.5 inline-block">
-                Budget Secured
+              <span className="text-xs text-neutral-500 block font-mono">Status</span>
+              <span className={`badge ${budgetStatus === "danger" ? "bg-danger-500/20 border-danger-500 text-danger-400" : budgetStatus === "warning" ? "bg-warning-500/20 border-warning-500 text-warning-400" : "badge-success"} mt-2`}>
+                {budgetStatus === "danger" ? "Over Budget" : budgetStatus === "warning" ? "Near Limit" : "Budget Secured"}
               </span>
             </div>
           </div>
 
-          {/* Slider Progress Bar */}
-          <div className="mt-8">
-            <div className="flex justify-between text-xs text-slate-400 font-medium mb-2.5">
-              <span>Expenses Committed: ₹{estimatedCost}</span>
-              <span>{spentPercentage}% Spent</span>
+          {/* Progress Bar */}
+          <div className="relative mt-8">
+            <div className="flex justify-between text-xs text-neutral-400 font-medium mb-2.5">
+              <span>Committed: ₹{estimatedCost.toLocaleString()}</span>
+              <span>{spentPercentage}% Used</span>
             </div>
-            <div className="w-full bg-secondary-800 h-3 rounded-full overflow-hidden border border-secondary-700 p-[1px]">
+            <div className="w-full bg-neutral-800 h-3 rounded-full overflow-hidden border border-neutral-700 p-[1px]">
               <div
-                className={`h-full rounded-full transition-all duration-500 ${spentPercentage > 90 ? "bg-red-500" : spentPercentage > 75 ? "bg-amber-500" : "bg-primary-400"}`}
+                className={`h-full rounded-full transition-all duration-700 ease-out ${
+                  budgetStatus === "danger" ? "bg-danger-500" : budgetStatus === "warning" ? "bg-warning-500" : "bg-primary-400"
+                }`}
                 style={{ width: `${spentPercentage}%` }}
+                role="progressbar"
+                aria-valuenow={spentPercentage}
+                aria-valuemin={0}
+                aria-valuemax={100}
+                aria-label="Budget usage"
               />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mt-7 pt-5 border-t border-secondary-800 text-sm">
-            <div className="border-r border-secondary-800 pr-2">
-              <span className="text-[10px] text-slate-400 font-mono block">Estimated Costs</span>
-              <span className="text-base font-bold text-slate-200 mt-1 block">₹{estimatedCost}</span>
+          <div className="grid grid-cols-2 gap-4 mt-7 pt-5 border-t border-neutral-800 text-sm relative">
+            <div className="border-r border-neutral-800 pr-2">
+              <span className="text-[10px] text-neutral-400 font-mono block">Estimated Costs</span>
+              <span className="text-base font-bold text-neutral-200 mt-1 block">₹{estimatedCost.toLocaleString()}</span>
             </div>
             <div className="pl-2">
-              <span className="text-[10px] text-slate-400 font-mono block">Unspent Balance</span>
-              <span className="text-base font-extrabold text-primary-400 mt-1 block">₹{remainingBudget}</span>
+              <span className="text-[10px] text-neutral-400 font-mono block">Unspent Balance</span>
+              <span className="text-base font-extrabold text-primary-400 mt-1 block">₹{remainingBudget.toLocaleString()}</span>
             </div>
           </div>
         </div>
 
-        {/* Expenses ledger log list */}
-        <div className="bg-white border border-slate-150/60 rounded-3xl p-6 shadow-sm">
-          <div className="flex justify-between items-center mb-4">
+        {/* Category Breakdown */}
+        <div className="card p-6">
+          <div className="flex items-center justify-between mb-5">
             <div>
-              <h4 className="text-base font-bold text-secondary-800">Expense Ledger</h4>
-              <p className="text-xs text-slate-500">Live tracked transport and activity transactions</p>
+              <h4 className="font-semibold text-neutral-900">Spending by Category</h4>
+              <p className="text-xs text-neutral-500 mt-0.5">Live tracked transport and activity transactions</p>
             </div>
             <button
               onClick={() => setShowAddForm(!showAddForm)}
-              className="px-3.5 py-1.5 rounded-xl bg-secondary-900 hover:bg-secondary-700 text-white text-xs font-semibold flex items-center gap-1 cursor-pointer shadow-sm"
+              className="btn btn-secondary btn-sm gap-1.5"
             >
               <Plus className="w-3.5 h-3.5" />
               Add Manual
             </button>
           </div>
 
+          {/* Category Chart */}
+          {totalByCategory > 0 && (
+            <div className="mb-6 h-40 flex items-end justify-center gap-3 px-2">
+              {CATEGORIES.map((cat) => {
+                const value = categoryTotals[cat] || 0;
+                const percentage = totalByCategory > 0 ? (value / totalByCategory) * 100 : 0;
+                const config = CATEGORY_CONFIG[cat];
+                const height = Math.max(4, (percentage / 100) * 140);
+                return (
+                  <div key={cat} className="flex-1 flex flex-col items-center gap-2" style={{ maxWidth: "50px" }}>
+                    <div
+                      className="w-full rounded-t-lg transition-all duration-700 ease-out"
+                      style={{
+                        backgroundColor: `var(--color-${config.color}-500)`,
+                        height: `${height}px`,
+                        minHeight: "4px",
+                      }}
+                      title={`${cat}: ₹${value.toLocaleString()} (${percentage.toFixed(0)}%)`}
+                    />
+                    <span className="text-[10px] font-medium text-neutral-600">{cat}</span>
+                    <span className="text-[10px] font-bold text-neutral-900">₹{value.toLocaleString()}</span>
+                  </div>
+                );
+              })}
+            </div>
+          )}
+
           {showAddForm && (
-            <form onSubmit={handleManualAdd} className="bg-slate-50 border border-slate-150 rounded-2xl p-4.5 mb-5 flex flex-col gap-3">
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="text-[10px] font-bold text-slate-600 block mb-1">Expense Label</label>
+            <form onSubmit={handleManualAdd} className="bg-neutral-50 border border-neutral-200 rounded-2xl p-5 mb-5 space-y-4 animate-in">
+              <div className="grid sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
+                  <label className="label">Expense label</label>
                   <input
                     type="text"
                     required
                     placeholder="e.g. Coffee at Majestic"
                     value={manualTitle}
                     onChange={(e) => setManualTitle(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-secondary-700 focus:outline-none focus:ring-1 focus:ring-secondary-800"
+                    className="input"
                   />
                 </div>
                 <div>
-                  <label className="text-[10px] font-bold text-slate-600 block mb-1">Cost (₹)</label>
+                  <label className="label">Cost (₹)</label>
                   <input
                     type="number"
                     required
-                    placeholder="INR amount"
+                    placeholder="Amount"
                     value={manualAmount}
                     onChange={(e) => setManualAmount(e.target.value)}
-                    className="w-full px-3 py-1.5 bg-white border border-slate-200 rounded-xl text-xs text-secondary-700 focus:outline-none focus:ring-1 focus:ring-secondary-800"
+                    className="input"
                   />
                 </div>
               </div>
-
-              <div className="flex items-center justify-between gap-3 pt-1">
-                <div>
-                  <label className="text-[10px] font-bold text-slate-600 block mb-1">Category</label>
-                  <select
-                    value={manualCategory}
-                    onChange={(e: any) => setManualCategory(e.target.value)}
-                    className="px-3 py-1 bg-white border border-slate-200 rounded-xl text-xs text-secondary-700 focus:outline-none"
-                  >
-                    {categories.map((cat) => (
-                      <option key={cat} value={cat}>
-                        {cat}
-                      </option>
-                    ))}
-                  </select>
-                </div>
-                <div className="flex gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowAddForm(false)}
-                    className="px-3 py-1.5 border border-slate-200 hover:bg-slate-100 rounded-xl text-xs text-slate-600"
-                  >
-                    Cancel
-                  </button>
-                  <button
-                    type="submit"
-                    className="px-4 py-1.5 bg-primary-500 hover:bg-primary-600 text-secondary-900 font-bold rounded-xl text-xs shadow-sm"
-                  >
-                    Save Entry
-                  </button>
-                </div>
+              <div>
+                <label className="label">Category</label>
+                <select
+                  value={manualCategory}
+                  onChange={(e: any) => setManualCategory(e.target.value)}
+                  className="input"
+                >
+                  {CATEGORIES.map((cat) => (
+                    <option key={cat} value={cat}>{cat}</option>
+                  ))}
+                </select>
+              </div>
+              <div className="flex justify-end gap-2 pt-2">
+                <button type="button" onClick={() => setShowAddForm(false)} className="btn btn-secondary btn-sm">Cancel</button>
+                <button type="submit" className="btn btn-primary btn-sm">
+                  <Plus className="w-3.5 h-3.5" />
+                  Save Entry
+                </button>
               </div>
             </form>
           )}
 
-          {expenses.length === 0 ? (
-            <div className="text-center py-8 bg-slate-50 rounded-2xl border border-dashed border-slate-200 text-slate-400 text-xs">
-              No transactions recorded yet. Commit a booking to update the ledger.
-            </div>
-          ) : (
-            <div className="flex flex-col gap-2.5 max-h-[220px] overflow-y-auto pr-1">
-              {expenses.map((exp) => (
-                <div
-                  key={exp.id}
-                  className="flex items-center justify-between p-3 bg-slate-50 border border-slate-100 hover:border-slate-200 rounded-2xl transition-all"
-                >
-                  <div className="flex items-center gap-3">
-                    <span className={`w-2.5 h-2.5 rounded-full ${getCategoryColor(exp.category)}`} />
-                    <div>
-                      <h5 className="text-xs font-bold text-secondary-700">{exp.title}</h5>
-                      <p className="text-[9px] text-slate-400 font-mono">{exp.category} • {exp.paymentMethod}</p>
+          {/* Expense List */}
+          <div className="max-h-[300px] overflow-y-auto pr-1">
+            {expenses.length === 0 ? (
+              <div className="text-center py-10 bg-neutral-50 rounded-2xl border-2 border-dashed border-neutral-200">
+                <Receipt className="w-12 h-12 text-neutral-300 mx-auto mb-3" />
+                <p className="text-neutral-500 text-sm">No transactions recorded yet</p>
+                <p className="text-neutral-400 text-xs mt-1">Book activities or add manual entries to track spending</p>
+              </div>
+            ) : (
+              <div className="flex flex-col gap-2">
+                {expenses.map((exp) => (
+                  <div
+                    key={exp.id}
+                    className="flex items-center justify-between p-3 bg-neutral-50/50 border border-neutral-200 hover:border-neutral-300 rounded-2xl transition-all"
+                  >
+                    <div className="flex items-center gap-3">
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center ${CATEGORY_CONFIG[exp.category as keyof typeof CATEGORY_CONFIG]?.bg || "bg-neutral-100"}`}>
+                        {(() => {
+                          const config = CATEGORY_CONFIG[exp.category as keyof typeof CATEGORY_CONFIG];
+                          if (config?.icon) {
+                            return <config.icon className={`w-4 h-4 ${config?.text || "text-neutral-600"}`} />;
+                          }
+                          return null;
+                        })()}
+                      </div>
+                      <div>
+                        <h5 className="text-sm font-semibold text-neutral-900">{exp.title}</h5>
+                        <p className="text-[10px] text-neutral-500 font-mono">{exp.category} · {exp.paymentMethod}</p>
+                      </div>
                     </div>
+                    <span className="text-sm font-bold text-neutral-900">₹{exp.amount.toLocaleString()}</span>
                   </div>
-                  <span className="text-xs font-extrabold text-secondary-700">₹{exp.amount}</span>
-                </div>
-              ))}
-            </div>
-          )}
+                ))}
+              </div>
+            )}
+          </div>
         </div>
       </div>
 
-      {/* AI Budget Optimization suggestions list (Right Column - Spans 5 columns) */}
+      {/* Right: AI Budget Optimizer */}
       <div className="lg:col-span-5 flex flex-col gap-6">
-        <div className="bg-primary-950/15 border border-primary-900/15 rounded-3xl p-6 shadow-sm flex-1 flex flex-col justify-between">
-          <div>
-            <div className="flex items-center gap-2 mb-3">
-              <Zap className="w-5 h-5 text-primary-600 fill-primary-100" />
-              <h4 className="text-base font-extrabold text-secondary-800">AI Budget Optimizer</h4>
+        <div className="card card-elevated p-6 flex-1 flex flex-col" style={{ background: "linear-gradient(135deg, var(--color-primary-25) 0%, var(--color-neutral-50) 100%)" }}>
+          <div className="flex items-center gap-2 mb-4">
+            <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center">
+              <Zap className="w-5 h-5 text-primary-600" />
             </div>
-            <p className="text-xs text-slate-600 leading-relaxed">
-              Specialized budget agents evaluate your schedule in real-time, removing high-cost alternatives to align with your caps.
-            </p>
+            <h4 className="font-display font-extrabold text-neutral-900">AI Budget Optimizer</h4>
+          </div>
+          <p className="text-xs text-neutral-600 leading-relaxed mb-5">
+            Specialized budget agents evaluate your schedule in real-time, finding cheaper alternatives that match your preferences.
+          </p>
 
-            <div className="flex flex-col gap-3.5 mt-5">
-              {suggestions.length === 0 ? (
-                <div className="text-center p-5 bg-white rounded-2xl border border-dashed border-slate-200 text-slate-500 text-xs">
-                  Your budget is fully optimized for this route! No suggestions.
-                </div>
-              ) : (
-                suggestions.map((sug, idx) => {
+          <div className="flex-1 flex flex-col">
+            {suggestions.length === 0 ? (
+              <div className="flex-1 flex flex-col items-center justify-center text-center p-8 bg-white rounded-2xl border-2 border-dashed border-neutral-200">
+                <PiggyBank className="w-12 h-12 text-primary-300 mb-3" />
+                <p className="font-semibold text-neutral-900">Budget fully optimized!</p>
+                <p className="text-sm text-neutral-500 mt-1">No cheaper alternatives found for this itinerary.</p>
+              </div>
+            ) : (
+              <div className="flex-1 overflow-y-auto max-h-[400px] pr-1 space-y-3">
+                {suggestions.map((sug, idx) => {
                   const isLoading = savingsLoading === sug.suggestionText;
+                  const savings = sug.originalCost - sug.optimizedCost;
+                  const savingsPct = Math.round((savings / sug.originalCost) * 100);
+
                   return (
                     <div
                       key={idx}
-                      className={`p-4 rounded-2xl border transition-all ${
+                      className={`card p-4 transition-all ${
                         sug.isApplied
-                          ? "bg-slate-50 border-slate-200 opacity-60"
-                          : "bg-white border-primary-100 hover:border-primary-200 shadow-sm"
+                          ? "bg-neutral-50 border-neutral-200 opacity-60"
+                          : "bg-white border-primary-100 hover:border-primary-200"
                       }`}
                     >
                       <div className="flex justify-between items-start gap-2">
-                        <span className="text-[9px] font-mono uppercase bg-primary-50 border border-primary-100 px-2 py-0.5 rounded-md text-primary-700 font-bold">
+                        <span className="badge bg-primary-50 border-primary-100 text-primary-700">
                           {sug.itemCategory} Save
                         </span>
                         {!sug.isApplied && (
-                          <span className="text-xs font-extrabold text-primary-600">
-                            Save ₹{sug.originalCost - sug.optimizedCost}
+                          <span className="font-extrabold text-primary-600 flex items-center gap-1">
+                            <TrendingDown className="w-3.5 h-3.5" />
+                            Save ₹{savings.toLocaleString()} ({savingsPct}%)
                           </span>
                         )}
                       </div>
 
-                      <p className="text-xs text-slate-600 font-medium mt-2 leading-relaxed">
+                      <p className="text-sm text-neutral-600 mt-2 leading-relaxed font-medium">
                         {sug.suggestionText}
                       </p>
 
-                      <div className="mt-3.5 flex items-center justify-between gap-4 pt-3 border-t border-slate-100">
-                        <span className="text-[10px] text-slate-400 font-mono block">
-                          Swap ➜ {sug.alternativeItemName}
+                      <div className="mt-3.5 flex items-center justify-between gap-4 pt-3 border-t border-neutral-200">
+                        <span className="text-[10px] font-mono text-neutral-500 block">
+                          Swap → {sug.alternativeItemName}
                         </span>
 
                         {sug.isApplied ? (
-                          <span className="text-[10px] text-primary-700 font-extrabold flex items-center gap-1 bg-primary-50 border border-primary-100 px-2 py-1 rounded-lg">
-                            <Check className="w-3.5 h-3.5" /> Applied
+                          <span className="badge badge-success gap-1">
+                            <Check className="w-3.5 h-3.5" />
+                            Applied
                           </span>
                         ) : (
                           <button
                             onClick={() => onApplySavings(sug.suggestionText)}
                             disabled={isLoading}
-                            className="px-3 py-1.5 bg-primary-500 hover:bg-primary-600 text-secondary-900 font-bold rounded-xl text-[10px] transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
+                            className="btn btn-primary btn-sm gap-1.5"
                           >
                             {isLoading ? (
-                              <span className="w-3 h-3 border-2 border-secondary-900 border-t-transparent rounded-full animate-spin" />
+                              <>
+                                <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-transparent rounded-full animate-spin" />
+                                Applying…
+                              </>
                             ) : (
                               <>
-                                <TrendingDown className="w-3 h-3" />
-                                Apply Cut
+                                <TrendingDown className="w-3.5 h-3.5" />
+                                Apply
                               </>
                             )}
                           </button>
@@ -307,18 +352,21 @@ export default function BudgetDashboard({
                       </div>
                     </div>
                   );
-                })
-              )}
-            </div>
-          </div>
+                })}
+              </div>
+            )}
 
-          <div className="mt-6 p-3.5 bg-white border border-slate-150/60 rounded-2xl flex items-center gap-3">
-            <PiggyBank className="w-5 h-5 text-primary-600 shrink-0" />
-            <div>
-              <p className="text-[10px] text-slate-500 font-mono">Total Savings Accrued</p>
-              <p className="text-sm font-extrabold text-secondary-700">
-                ₹{suggestions.filter((s) => s.isApplied).reduce((sum, item) => sum + (item.originalCost - item.optimizedCost), 0)} Saved
-              </p>
+            {/* Total Savings */}
+            <div className="mt-4 p-4 bg-white border border-neutral-200 rounded-2xl flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center">
+                <PiggyBank className="w-5 h-5 text-primary-600" />
+              </div>
+              <div>
+                <p className="text-[10px] text-neutral-500 font-mono uppercase tracking-wide">Total Savings Accrued</p>
+                <p className="font-display font-bold text-neutral-900">
+                  ₹{suggestions.filter((s) => s.isApplied).reduce((sum, item) => sum + (item.originalCost - item.optimizedCost), 0).toLocaleString()} Saved
+                </p>
+              </div>
             </div>
           </div>
         </div>

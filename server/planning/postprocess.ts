@@ -44,6 +44,8 @@ export function applyBudgetTradeDown(plan: GeneratedPlan): GeneratedPlan {
       hotel.pricePerNight = cheaperHotel.price;
       hotel.rating = cheaperHotel.rating;
       hotel.amenities = cheaperHotel.amenities;
+      hotel.lat = cheaperHotel.lat;
+      hotel.lon = cheaperHotel.lon;
       recomputeTotals(plan);
       guardHotel++;
     }

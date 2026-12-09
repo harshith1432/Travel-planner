@@ -1,19 +1,44 @@
 import { useCallback, useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { Compass, ArrowLeft, Check, Star } from "lucide-react";
+import { Compass, ArrowLeft, Check, Star, ChevronDown, MapPin, Wallet, Users, ShieldAlert, Layers, Calendar } from "lucide-react";
 import MapVisualizer from "../components/MapVisualizer";
 import ItineraryTimeline from "../components/ItineraryTimeline";
 import BudgetDashboard from "../components/BudgetDashboard";
 import CompanionFinder from "../components/CompanionFinder";
 import SafetySOSPanel from "../components/SafetySOSPanel";
 import LiveTripGuide from "../components/LiveTripGuide";
+import LiveTripMode from "../components/LiveTripMode";
+import HotelSection from "../components/HotelSection";
+import PlanComparison from "../components/PlanComparison";
 import { buildBookingLink } from "../lib/bookingLinks";
+import Header from "../components/Header";
+import { useToaster } from "../components/Toaster";
 
-type Tab = "itinerary" | "guide" | "companions" | "budget" | "safety";
+type Tab = "itinerary" | "guide" | "companions" | "budget" | "safety" | "compare";
+
+interface TripData {
+  id: string;
+  currentLocation: string;
+  destination: string;
+  totalBudget: number;
+  durationDays: number;
+  estimatedTotalCost: number;
+  remainingBudget: number;
+  status: string;
+  planName: string;
+  createdAt: string;
+  planType: string;
+  dayByDay: any[];
+  hotelOptions: any[];
+  alternativePlans: any[];
+  alerts: any[];
+  budgetOptimization: { suggestions: any[] };
+}
 
 export default function TripWorkspace() {
   const { id } = useParams<{ id: string }>();
-  const [trip, setTrip] = useState<any>(null);
+  const { toast } = useToaster();
+  const [trip, setTrip] = useState<TripData | null>(null);
   const [expenses, setExpenses] = useState<any[]>([]);
   const [companionsData, setCompanionsData] = useState<any>({ companions: [], matches: [], messages: [] });
   const [safety, setSafety] = useState<any>(null);
@@ -21,6 +46,7 @@ export default function TripWorkspace() {
   const [bookingLoading, setBookingLoading] = useState<string | null>(null);
   const [savingsLoading, setSavingsLoading] = useState<string | null>(null);
   const [applyAlertLoading, setApplyAlertLoading] = useState<string | null>(null);
+  const [planSelectorOpen, setPlanSelectorOpen] = useState(false);
 
   const fetchTrip = useCallback(async () => {
     const res = await fetch(`/api/trips/${id}`);
@@ -60,12 +86,13 @@ export default function TripWorkspace() {
     });
     const data = await res.json();
     if (data.trip) setTrip(data.trip);
+    setPlanSelectorOpen(false);
   };
 
   const handleBookItem = async (activity: any) => {
     setBookingLoading(activity.id);
     const type = activity.type === "Hotel" ? "Hotel" : "Activity";
-    const link = buildBookingLink({ type, name: activity.location, city: trip.destination });
+    const link = buildBookingLink({ type, name: activity.location, city: trip?.destination });
     window.open(link, "_blank", "noopener,noreferrer");
     try {
       await fetch(`/api/trips/${id}/bookings`, {
@@ -81,6 +108,9 @@ export default function TripWorkspace() {
         }),
       });
       await Promise.all([fetchTrip(), fetchExpenses()]);
+      toast({ type: "success", title: "Booking opened", message: `${activity.activity} opened in new tab` });
+    } catch {
+      toast({ type: "error", title: "Booking failed", message: "Could not record booking" });
     } finally {
       setBookingLoading(null);
     }
@@ -95,9 +125,28 @@ export default function TripWorkspace() {
         body: JSON.stringify({ suggestionText }),
       });
       await fetchTrip();
+      toast({ type: "success", title: "Savings applied", message: "Budget updated with cheaper alternative" });
+    } catch {
+      toast({ type: "error", title: "Failed to apply", message: "Could not apply savings suggestion" });
     } finally {
       setSavingsLoading(null);
     }
+  };
+
+  const handleImportActivity = async (fromPlanType: string, activityId: string, targetDayNumber: number) => {
+    await fetch(`/api/trips/${id}/activities/import`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ fromPlanType, activityId, targetDayNumber }),
+    });
+    await fetchTrip();
+    toast({ type: "success", title: "Activity imported", message: "Added to your current plan" });
+  };
+
+  const handleRemoveActivity = async (activityId: string) => {
+    await fetch(`/api/trips/${id}/activities/${activityId}`, { method: "DELETE" });
+    await fetchTrip();
+    toast({ type: "success", title: "Activity removed" });
   };
 
   const handleApplyAlert = async (alertId: string) => {
@@ -105,6 +154,9 @@ export default function TripWorkspace() {
     try {
       await fetch(`/api/trips/${id}/alerts/${alertId}/apply`, { method: "POST" });
       await fetchTrip();
+      toast({ type: "success", title: "Alert applied", message: "Itinerary updated" });
+    } catch {
+      toast({ type: "error", title: "Failed to apply alert" });
     } finally {
       setApplyAlertLoading(null);
     }
@@ -117,6 +169,7 @@ export default function TripWorkspace() {
       body: JSON.stringify({ title, amount, category, paymentMethod: "UPI" }),
     });
     await fetchExpenses();
+    toast({ type: "success", title: "Expense added", message: `₹${amount} logged under ${category}` });
   };
 
   const handleToggleSOS = async (active: boolean) => {
@@ -127,6 +180,7 @@ export default function TripWorkspace() {
     });
     const data = await res.json();
     setSafety(data.safety);
+    toast({ type: active ? "warning" : "success", title: active ? "SOS activated" : "SOS deactivated" });
   };
 
   const handleToggleLocationShare = async (shareLocation: boolean) => {
@@ -160,89 +214,117 @@ export default function TripWorkspace() {
 
   if (!trip) {
     return (
-      <div className="min-h-screen bg-sand-100 flex items-center justify-center">
-        <Compass className="w-6 h-6 text-primary-500 animate-spin" />
+      <div className="min-h-screen bg-neutral-50 flex items-center justify-center">
+        <div className="w-12 h-12 border-4 border-primary-500 border-t-transparent rounded-full animate-spin" />
       </div>
     );
   }
 
-  const tabs: { id: Tab; label: string }[] = [
-    { id: "itinerary", label: "Itinerary" },
-    { id: "guide", label: "Live Guide" },
-    { id: "companions", label: "Companions" },
-    { id: "budget", label: "Budget" },
-    { id: "safety", label: "Safety" },
+  const tabs: { id: Tab; label: string; icon: React.ComponentType<{ className?: string }>; badge?: number }[] = [
+    { id: "itinerary", label: "Itinerary", icon: Calendar },
+    { id: "guide", label: "Live Guide", icon: MapPin },
+    { id: "companions", label: "Companions", icon: Users },
+    { id: "budget", label: "Budget", icon: Wallet },
+    { id: "safety", label: "Safety", icon: ShieldAlert },
+    { id: "compare", label: "Compare", icon: Layers },
   ];
 
   const firstActivity = trip.dayByDay?.[0]?.activities?.[0];
   const secondActivity = trip.dayByDay?.[0]?.activities?.[1];
 
+  const spentPct = Math.min(100, Math.round((trip.estimatedTotalCost / trip.totalBudget) * 100));
+  const budgetStatus = spentPct > 90 ? "danger" : spentPct > 75 ? "warning" : "success";
+
   return (
-    <div className="min-h-screen bg-sand-100">
-      <header className="bg-white border-b border-sand-300 sticky top-0 z-10">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 sm:h-16 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-2 sm:gap-0">
-          <div className="flex items-center justify-between w-full sm:w-auto gap-3">
-            <Link to="/dashboard" className="flex items-center gap-1.5 text-sm text-secondary-500 hover:text-secondary-800 flex-shrink-0">
-              <ArrowLeft className="w-4 h-4" /> <span className="hidden sm:inline">Dashboard</span>
-            </Link>
-            <span className="sm:hidden text-xs font-mono text-primary-600 bg-primary-50 px-2.5 py-1 rounded-md">{trip.planName}</span>
-          </div>
-          <h1 className="font-display font-semibold text-secondary-800 text-sm sm:text-base">
-            {trip.currentLocation} → {trip.destination}
-          </h1>
-          <span className="hidden sm:inline text-xs font-mono text-primary-600 bg-primary-50 px-2.5 py-1 rounded-md">{trip.planName}</span>
-        </div>
-      </header>
+    <div className="min-h-screen bg-neutral-50">
+      <Header
+        showBack
+        backHref="/dashboard"
+        title={`${trip.currentLocation} → ${trip.destination}`}
+        subtitle={`${trip.durationDays} days • ${trip.planName} • ₹${trip.estimatedTotalCost.toLocaleString()} / ₹${trip.totalBudget.toLocaleString()}`}
+        actions={
+          <>
+            {trip.alternativePlans?.length > 0 && (
+              <div className="relative">
+                <button
+                  onClick={() => setPlanSelectorOpen(!planSelectorOpen)}
+                  className="btn btn-secondary btn-sm gap-2"
+                  aria-expanded={planSelectorOpen}
+                  aria-haspopup="true"
+                >
+                  <Layers className="w-4 h-4" />
+                  Plan {trip.planType}
+                  <ChevronDown className="w-4 h-4" />
+                </button>
+                {planSelectorOpen && (
+                  <div className="absolute right-0 mt-2 w-64 bg-surface border border-neutral-200 rounded-2xl shadow-xl overflow-hidden animate-scale-in z-50">
+                    {trip.alternativePlans.map((plan: any) => (
+                      <button
+                        key={plan.planType}
+                        onClick={() => handleSelectPlan(plan.planType)}
+                        className={`w-full text-left p-4 hover:bg-neutral-50 transition-colors ${
+                          plan.planType === trip.planType ? "bg-primary-25" : ""
+                        }`}
+                      >
+                        <div className="flex items-center justify-between">
+                          <span className="font-semibold text-neutral-900">{plan.planName}</span>
+                          {plan.planType === trip.planType && <Check className="w-4 h-4 text-primary-600" />}
+                        </div>
+                        <p className="text-sm text-neutral-500 mt-1">₹{plan.estimatedTotalCost.toLocaleString()} • Score: {plan.overallScore}/100</p>
+                      </button>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
 
-      <main className="max-w-7xl mx-auto px-4 sm:px-6 py-6 sm:py-8">
-        {trip.alternativePlans?.length > 0 && (
-          <div className="mb-8">
-            <h2 className="font-display text-lg font-semibold text-secondary-800 mb-3">Choose your plan</h2>
-            <div className="grid sm:grid-cols-2 lg:grid-cols-5 gap-3">
-              {trip.alternativePlans.map((plan: any) => {
-                const isActive = plan.planType === trip.planType;
-                return (
-                  <button
-                    key={plan.planType}
-                    onClick={() => handleSelectPlan(plan.planType)}
-                    className={`text-left rounded-2xl border p-4 transition-all ${
-                      isActive ? "border-primary-400 bg-primary-50" : "border-sand-300 bg-white hover:border-primary-300"
-                    }`}
-                  >
-                    <div className="flex items-center justify-between mb-2">
-                      <span className="text-xs font-bold text-secondary-700">Plan {plan.planType}</span>
-                      {isActive && <Check className="w-4 h-4 text-primary-600" />}
-                    </div>
-                    <p className="text-sm font-semibold text-secondary-800">{plan.planName}</p>
-                    <p className="text-xs text-secondary-400 mt-1 flex items-center gap-1">
-                      <Star className="w-3 h-3 text-primary-400" /> {plan.overallScore}/100
-                    </p>
-                    <p className="text-xs font-mono text-secondary-500 mt-1.5">₹{plan.estimatedTotalCost}</p>
-                  </button>
-                );
-              })}
+            {/* Budget Indicator */}
+            <div className="hidden sm:flex items-center gap-2 px-3 py-1.5 rounded-xl bg-neutral-100">
+              <div className="w-2 h-2 rounded-full" style={{ backgroundColor: `var(--color-${budgetStatus}-500)` }} />
+              <span className="text-sm font-semibold text-neutral-700">{spentPct}% used</span>
             </div>
-          </div>
-        )}
+          </>
+        }
+      />
 
-        <div className="flex gap-2 overflow-x-auto mb-6 pb-1">
-          {tabs.map((t) => (
-            <button
-              key={t.id}
-              onClick={() => setActiveTab(t.id)}
-              className={`px-4 py-2 rounded-xl text-sm font-semibold whitespace-nowrap transition-colors ${
-                activeTab === t.id ? "bg-secondary-800 text-white" : "bg-white text-secondary-600 border border-sand-300"
-              }`}
-            >
-              {t.label}
-            </button>
-          ))}
+      <main className="container-page py-6" style={{ maxWidth: "90rem" }}>
+        {/* Tab Bar */}
+        <div className="mb-6 overflow-hidden">
+          <div className="flex gap-1.5 overflow-x-auto pb-2 -mx-4 px-4" role="tablist" aria-label="Trip sections">
+            {tabs.map((t) => (
+              <button
+                key={t.id}
+                onClick={() => setActiveTab(t.id)}
+                role="tab"
+                aria-selected={activeTab === t.id}
+                className={`btn whitespace-nowrap gap-2 transition-all ${
+                  activeTab === t.id
+                    ? "btn-primary"
+                    : "btn-secondary"
+                }`}
+              >
+                <t.icon className="w-4 h-4" aria-hidden="true" />
+                {t.label}
+                {t.badge && <span className="badge badge-primary text-xs">{t.badge}</span>}
+              </button>
+            ))}
+          </div>
         </div>
 
+        {/* Tab Panels */}
         {activeTab === "itinerary" && (
-          <div className="grid lg:grid-cols-12 gap-6">
-            <div className="lg:col-span-7">
-              <ItineraryTimeline dayByDay={trip.dayByDay} onBookItem={handleBookItem} bookingLoading={bookingLoading} />
+          <div className="grid lg:grid-cols-12 gap-6 animate-in" role="tabpanel" aria-label="Itinerary">
+            <div className="lg:col-span-7 flex flex-col gap-6">
+              <ItineraryTimeline
+                dayByDay={trip.dayByDay}
+                onBookItem={handleBookItem}
+                bookingLoading={bookingLoading}
+              />
+              <HotelSection
+                hotel={trip.hotelOptions?.[0] || null}
+                city={trip.destination}
+                nights={Math.max(1, trip.durationDays - 1)}
+              />
             </div>
             <div className="lg:col-span-5">
               <div className="sticky top-24">
@@ -253,6 +335,7 @@ export default function TripWorkspace() {
                   safetyContacts={safety?.contacts || []}
                   companions={companionsData.companions}
                   sosActive={safety?.isSOSActive || false}
+                  hotel={trip.hotelOptions?.[0] || null}
                 />
               </div>
             </div>
@@ -260,47 +343,69 @@ export default function TripWorkspace() {
         )}
 
         {activeTab === "guide" && (
-          <LiveTripGuide
-            alerts={trip.alerts || []}
-            currentStop={firstActivity?.location || trip.currentLocation}
-            nextStop={secondActivity?.location || trip.destination}
-            onApplyAlert={handleApplyAlert}
-            applyAlertLoading={applyAlertLoading}
-          />
+          <div className="flex flex-col gap-6 animate-in" role="tabpanel" aria-label="Live Guide">
+            <LiveTripMode activities={trip.dayByDay?.[0]?.activities || []} />
+            <LiveTripGuide
+              alerts={trip.alerts || []}
+              currentStop={firstActivity?.location || trip.currentLocation}
+              nextStop={secondActivity?.location || trip.destination}
+              onApplyAlert={handleApplyAlert}
+              applyAlertLoading={applyAlertLoading}
+            />
+          </div>
         )}
 
         {activeTab === "companions" && (
-          <CompanionFinder
-            companions={companionsData.companions}
-            matches={companionsData.matches}
-            messages={companionsData.messages}
-            onMatchAction={handleMatchAction}
-            onSendMessage={handleSendMessage}
-          />
+          <div className="animate-in" role="tabpanel" aria-label="Companions">
+            <CompanionFinder
+              companions={companionsData.companions}
+              matches={companionsData.matches}
+              messages={companionsData.messages}
+              onMatchAction={handleMatchAction}
+              onSendMessage={handleSendMessage}
+            />
+          </div>
         )}
 
         {activeTab === "budget" && (
-          <BudgetDashboard
-            totalBudget={trip.totalBudget}
-            estimatedCost={trip.estimatedTotalCost}
-            remainingBudget={trip.remainingBudget}
-            expenses={expenses}
-            suggestions={trip.budgetOptimization?.suggestions || []}
-            onApplySavings={handleApplySavings}
-            savingsLoading={savingsLoading}
-            onAddManualExpense={handleAddManualExpense}
-          />
+          <div className="animate-in" role="tabpanel" aria-label="Budget">
+            <BudgetDashboard
+              totalBudget={trip.totalBudget}
+              estimatedCost={trip.estimatedTotalCost}
+              remainingBudget={trip.remainingBudget}
+              expenses={expenses}
+              suggestions={trip.budgetOptimization?.suggestions || []}
+              onApplySavings={handleApplySavings}
+              savingsLoading={savingsLoading}
+              onAddManualExpense={handleAddManualExpense}
+            />
+          </div>
         )}
 
         {activeTab === "safety" && safety && (
-          <SafetySOSPanel
-            isSOSActive={safety.isSOSActive}
-            liveLocationShared={safety.liveLocationShared}
-            contacts={safety.contacts}
-            nearestSafeZone={safety.nearestSafeZone}
-            onToggleSOS={handleToggleSOS}
-            onToggleLocationShare={handleToggleLocationShare}
-          />
+          <div className="animate-in" role="tabpanel" aria-label="Safety">
+            <SafetySOSPanel
+              isSOSActive={safety.isSOSActive}
+              liveLocationShared={safety.liveLocationShared}
+              contacts={safety.contacts}
+              nearestSafeZone={safety.nearestSafeZone}
+              onToggleSOS={handleToggleSOS}
+              onToggleLocationShare={handleToggleLocationShare}
+            />
+          </div>
+        )}
+
+        {activeTab === "compare" && (
+          <div className="animate-in" role="tabpanel" aria-label="Compare Plans">
+            <PlanComparison
+              currentPlanType={trip.planType}
+              currentDayByDay={trip.dayByDay || []}
+              alternativePlans={trip.alternativePlans || []}
+              totalBudget={trip.totalBudget}
+              onImport={handleImportActivity}
+              onRemove={handleRemoveActivity}
+            />
+          </div>
         )}
       </main>
     </div>

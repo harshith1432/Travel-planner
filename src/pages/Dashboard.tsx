@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Compass, Plus, MapPin, Wallet, ArrowRight, LogOut } from "lucide-react";
+import { Compass, Plus, MapPin, Wallet, ArrowRight, LogOut, Calendar, TrendingUp, Settings } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
+import Header from "../components/Header";
+import { useToaster } from "../components/Toaster";
 
 interface TripSummary {
   id: string;
@@ -18,116 +20,259 @@ interface TripSummary {
 
 export default function Dashboard() {
   const { user, logout } = useAuth();
+  const { toast } = useToaster();
   const [trips, setTrips] = useState<TripSummary[]>([]);
   const [loading, setLoading] = useState(true);
+  const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
 
   useEffect(() => {
     fetch("/api/trips")
       .then((res) => res.json())
       .then((data) => setTrips(data.trips || []))
+      .catch(() => toast({ type: "error", title: "Failed to load trips" }))
       .finally(() => setLoading(false));
-  }, []);
+  }, [toast]);
+
+  const handleDelete = async (id: string) => {
+    try {
+      await fetch(`/api/trips/${id}`, { method: "DELETE" });
+      setTrips((prev) => prev.filter((t) => t.id !== id));
+      toast({ type: "success", title: "Trip deleted" });
+    } catch {
+      toast({ type: "error", title: "Could not delete trip" });
+    }
+    setDeleteConfirm(null);
+  };
 
   const activeTrip = trips[0];
   const pastTrips = trips.slice(1);
 
+  const formatDate = (dateStr: string) => {
+    return new Date(dateStr).toLocaleDateString("en-IN", {
+      day: "numeric",
+      month: "short",
+      year: "numeric",
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-sand-100">
-      <header className="bg-white border-b border-sand-300 sticky top-0 z-10">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-lg bg-secondary-500 flex items-center justify-center">
-              <Compass className="w-4.5 h-4.5 text-sand-100" />
-            </div>
-            <span className="font-display font-semibold text-secondary-800">Travel Saathi</span>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-sm text-secondary-500 hidden sm:inline">{user?.name}</span>
-            <button
-              onClick={() => logout()}
-              className="text-sm text-secondary-500 hover:text-secondary-800 flex items-center gap-1.5"
-            >
-              <LogOut className="w-4 h-4" /> Log out
-            </button>
-          </div>
-        </div>
-      </header>
-
-      <main className="max-w-5xl mx-auto px-6 py-10">
-        <div className="flex items-center justify-between mb-8">
-          <h1 className="font-display text-2xl font-semibold text-secondary-800">Your trips</h1>
-          <Link
-            to="/trips/new"
-            className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white font-semibold text-sm px-4 py-2.5 rounded-xl transition-colors"
-          >
-            <Plus className="w-4 h-4" /> New trip
+    <div className="min-h-screen bg-neutral-50">
+      <Header
+        title="Your Trips"
+        subtitle={trips.length ? `${trips.length} trip${trips.length !== 1 ? "s" : ""} planned` : "Start your first adventure"}
+        actions={
+          <Link to="/trips/new" className="btn btn-primary btn-sm hidden sm:inline-flex">
+            <Plus className="w-4 h-4" />
+            New Trip
           </Link>
-        </div>
+        }
+      />
 
+      <main className="container-page py-8">
+        {/* Empty State / New Trip CTA */}
         {loading ? (
-          <div className="text-sm text-secondary-400">Loading your trips…</div>
-        ) : !activeTrip ? (
-          <div className="bg-white rounded-2xl border border-sand-300 p-10 text-center">
-            <div className="w-12 h-12 rounded-xl bg-primary-50 flex items-center justify-center mx-auto mb-4">
-              <MapPin className="w-6 h-6 text-primary-600" />
+          <div className="flex items-center justify-center min-h-[40vh]">
+            <div className="w-10 h-10 border-3 border-primary-500 border-t-transparent rounded-full animate-spin" />
+          </div>
+        ) : trips.length === 0 ? (
+          <div className="card card-elevated p-10 md:p-14 text-center stagger-children">
+            <div className="w-20 h-20 rounded-2xl bg-primary-100 flex items-center justify-center mx-auto mb-6">
+              <Compass className="w-10 h-10 text-primary-600" />
             </div>
-            <h2 className="font-display text-lg font-semibold text-secondary-800 mb-1.5">No trips yet</h2>
-            <p className="text-sm text-secondary-500 mb-6">Plan your first trip and we'll build the full itinerary for you.</p>
-            <Link
-              to="/trips/new"
-              className="inline-flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white font-semibold text-sm px-5 py-2.5 rounded-xl transition-colors"
-            >
-              Create your first trip <ArrowRight className="w-4 h-4" />
+            <h2 className="font-display text-2xl font-semibold text-neutral-900 mb-3">No trips yet</h2>
+            <p className="text-neutral-600 mb-8 max-w-md mx-auto">Plan your first trip and we'll build a complete hour-by-hour itinerary for you.</p>
+            <Link to="/trips/new" className="btn btn-primary btn-lg inline-flex">
+              <Plus className="w-5 h-5" />
+              Create your first trip
             </Link>
           </div>
         ) : (
           <>
-            <Link
-              to={`/trips/${activeTrip.id}`}
-              className="block bg-white rounded-2xl border border-sand-300 p-6 hover:border-primary-300 transition-colors mb-8"
-            >
-              <div className="flex items-start justify-between gap-6 flex-wrap">
-                <div>
-                  <span className="text-xs font-mono text-primary-600 bg-primary-50 px-2 py-0.5 rounded-md">{activeTrip.planName}</span>
-                  <h2 className="font-display text-xl font-semibold text-secondary-800 mt-2">
-                    {activeTrip.currentLocation} → {activeTrip.destination}
-                  </h2>
-                  <p className="text-sm text-secondary-500 mt-1">{activeTrip.durationDays} day(s)</p>
-                </div>
-                <div className="flex items-center gap-2 text-sm">
-                  <Wallet className="w-4 h-4 text-secondary-400" />
-                  <span className="font-mono text-secondary-700">
-                    ₹{activeTrip.estimatedTotalCost} / ₹{activeTrip.totalBudget}
-                  </span>
-                </div>
-              </div>
-              <div className="mt-4 inline-flex items-center gap-1.5 text-sm font-semibold text-primary-600">
-                Continue planning <ArrowRight className="w-3.5 h-3.5" />
-              </div>
-            </Link>
+            {/* Active Trip Card */}
+            <section className="mb-8 animate-in">
+              <div className="card card-elevated p-6 overflow-hidden">
+                <Link
+                  to={`/trips/${activeTrip.id}`}
+                  className="block hover:bg-neutral-50/50 transition-colors rounded-xl -m-6 p-6"
+                >
+                  <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                    <div className="flex items-start gap-5">
+                      <div className="w-16 h-16 rounded-2xl bg-primary-100 flex items-center justify-center shrink-0">
+                        <MapPin className="w-8 h-8 text-primary-600" />
+                      </div>
+                      <div>
+                        <div className="flex items-center gap-2 mb-1">
+                          <span className="badge badge-primary">{activeTrip.planName}</span>
+                          {activeTrip.status === "active" && (
+                            <span className="badge badge-success">Active</span>
+                          )}
+                        </div>
+                        <h3 className="font-display text-xl font-semibold text-neutral-900">
+                          {activeTrip.currentLocation} → {activeTrip.destination}
+                        </h3>
+                        <p className="text-neutral-500 mt-1 flex items-center gap-2">
+                          <Calendar className="w-4 h-4" />
+                          {activeTrip.durationDays} day{activeTrip.durationDays !== 1 ? "s" : ""} • Created {formatDate(activeTrip.createdAt)}
+                        </p>
+                      </div>
+                    </div>
 
+                    <div className="flex items-center gap-6 lg:gap-8 shrink-0">
+                      <div className="text-center lg:text-right">
+                        <p className="text-xs font-medium text-neutral-500 uppercase tracking-wide">Budget Used</p>
+                        <div className="flex items-baseline gap-1 mt-1">
+                          <span className="font-display font-bold text-2xl text-neutral-900">₹{activeTrip.estimatedTotalCost.toLocaleString()}</span>
+                          <span className="text-neutral-400 font-mono">/ ₹{activeTrip.totalBudget.toLocaleString()}</span>
+                        </div>
+                      </div>
+                      <div className="w-20 h-20 lg:w-24 lg:h-24 relative shrink-0">
+                        <svg className="w-full h-full transform -rotate-90">
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r="42"
+                            fill="none"
+                            stroke="var(--color-neutral-200)"
+                            strokeWidth="6"
+                          />
+                          <circle
+                            cx="48"
+                            cy="48"
+                            r="42"
+                            fill="none"
+                            stroke="var(--color-primary-500)"
+                            strokeWidth="6"
+                            strokeLinecap="round"
+                            strokeDasharray={264}
+                            strokeDashoffset={264 * (1 - Math.min(activeTrip.estimatedTotalCost / activeTrip.totalBudget, 1))}
+                            className="transition-all duration-1000 ease-out"
+                          />
+                        </svg>
+                        <div className="absolute inset-0 flex items-center justify-center">
+                          <span className="font-display font-bold text-neutral-900">
+                            {Math.round((activeTrip.estimatedTotalCost / activeTrip.totalBudget) * 100)}%
+                          </span>
+                        </div>
+                      </div>
+                      <div className="flex items-center gap-2 text-primary-600 font-semibold">
+                        Continue planning
+                        <ArrowRight className="w-4 h-4" />
+                      </div>
+                    </div>
+                  </div>
+                </Link>
+              </div>
+            </section>
+
+            {/* Quick Actions */}
+            <section className="mb-8 animate-in-delay-1">
+              <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                <Link to="/trips/new" className="card card-interactive p-5 flex items-center gap-4 group">
+                  <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center group-hover:bg-primary-600 group-hover:text-white transition-colors">
+                    <Plus className="w-6 h-6 text-primary-600 group-hover:text-white transition-colors" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-neutral-900">New Trip</p>
+                    <p className="text-xs text-neutral-500">Plan a new adventure</p>
+                  </div>
+                </Link>
+                <Link to={`/trips/${activeTrip.id}?tab=budget`} className="card card-interactive p-5 flex items-center gap-4 group">
+                  <div className="w-12 h-12 rounded-xl bg-success-50 flex items-center justify-center group-hover:bg-success-600 group-hover:text-white transition-colors">
+                    <Wallet className="w-6 h-6 text-success-600 group-hover:text-white transition-colors" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-neutral-900">Budget</p>
+                    <p className="text-xs text-neutral-500">Track expenses live</p>
+                  </div>
+                </Link>
+                <Link to={`/trips/${activeTrip.id}?tab=safety`} className="card card-interactive p-5 flex items-center gap-4 group">
+                  <div className="w-12 h-12 rounded-xl bg-danger-50 flex items-center justify-center group-hover:bg-danger-600 group-hover:text-white transition-colors">
+                    <TrendingUp className="w-6 h-6 text-danger-600 group-hover:text-white transition-colors" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-neutral-900">Safety</p>
+                    <p className="text-xs text-neutral-500">SOS & location sharing</p>
+                  </div>
+                </Link>
+                <Link to={`/trips/${activeTrip.id}?tab=companions`} className="card card-interactive p-5 flex items-center gap-4 group">
+                  <div className="w-12 h-12 rounded-xl bg-info-50 flex items-center justify-center group-hover:bg-info-600 group-hover:text-white transition-colors">
+                    <Settings className="w-6 h-6 text-info-600 group-hover:text-white transition-colors" />
+                  </div>
+                  <div>
+                    <p className="font-semibold text-neutral-900">Companions</p>
+                    <p className="text-xs text-neutral-500">Find travel buddies</p>
+                  </div>
+                </Link>
+              </div>
+            </section>
+
+            {/* Past Trips */}
             {pastTrips.length > 0 && (
-              <>
-                <h3 className="text-sm font-semibold text-secondary-500 mb-3">Other trips</h3>
+              <section animate-in-delay-2>
+                <div className="flex items-center justify-between mb-5">
+                  <h2 className="font-display text-lg font-semibold text-neutral-900">Previous trips</h2>
+                  <span className="text-sm text-neutral-500">{pastTrips.length} trip{pastTrips.length !== 1 ? "s" : ""}</span>
+                </div>
                 <div className="grid sm:grid-cols-2 lg:grid-cols-3 gap-4">
                   {pastTrips.map((trip) => (
-                    <Link
+                    <article
                       key={trip.id}
-                      to={`/trips/${trip.id}`}
-                      className="bg-white rounded-xl border border-sand-300 p-4 hover:border-primary-300 transition-colors"
+                      className="card card-interactive p-5 group relative overflow-hidden"
                     >
-                      <p className="text-sm font-semibold text-secondary-800">
-                        {trip.currentLocation} → {trip.destination}
-                      </p>
-                      <p className="text-xs text-secondary-400 mt-1">{trip.durationDays} day(s) · ₹{trip.totalBudget}</p>
-                    </Link>
+                      <div className="flex items-start justify-between gap-3">
+                        <div className="flex-1 min-w-0">
+                          <p className="font-semibold text-neutral-900 truncate">
+                            {trip.currentLocation} → {trip.destination}
+                          </p>
+                          <p className="text-xs text-neutral-500 mt-1 flex items-center gap-1">
+                            <Calendar className="w-3 h-3" />
+                            {trip.durationDays} day{trip.durationDays !== 1 ? "s" : ""} • ₹{trip.totalBudget.toLocaleString()}
+                          </p>
+                        </div>
+                        <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                          <button
+                            onClick={(e) => {
+                              e.preventDefault();
+                              e.stopPropagation();
+                              setDeleteConfirm(trip.id);
+                            }}
+                            className="p-2 rounded-lg text-neutral-400 hover:text-danger-600 hover:bg-danger-50 transition-colors"
+                            aria-label="Delete trip"
+                          >
+                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                          </button>
+                        </div>
+                      </div>
+                      <div className="mt-4 pt-4 border-t border-neutral-200 flex items-center justify-between">
+                        <span className="text-xs font-mono text-neutral-500">{formatDate(trip.createdAt)}</span>
+                        <span className="text-xs font-semibold text-primary-600 flex items-center gap-1">
+                          View details
+                          <ArrowRight className="w-3.5 h-3.5" />
+                        </span>
+                      </div>
+                    </article>
                   ))}
                 </div>
-              </>
+              </section>
             )}
           </>
         )}
 
+        {/* Delete Confirmation Modal */}
+        {deleteConfirm && (
+          <div className="modal-overlay" onClick={() => setDeleteConfirm(null)} role="dialog" aria-modal="true" aria-labelledby="delete-title">
+            <div className="modal-content" onClick={(e) => e.stopPropagation()}>
+              <div className="p-6">
+                <h3 id="delete-title" className="font-display text-lg font-semibold text-neutral-900 mb-2">Delete trip?</h3>
+                <p className="text-neutral-600 mb-6">This will permanently remove the trip and all its data. This action cannot be undone.</p>
+                <div className="flex justify-end gap-3">
+                  <button onClick={() => setDeleteConfirm(null)} className="btn btn-secondary">Cancel</button>
+                  <button onClick={() => handleDelete(deleteConfirm)} className="btn btn-danger">Delete trip</button>
+                </div>
+              </div>
+            </div>
+          </div>
+        )}
       </main>
     </div>
   );

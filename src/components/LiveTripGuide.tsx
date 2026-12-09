@@ -1,8 +1,3 @@
-/**
- * @license
- * SPDX-License-Identifier: Apache-2.0
- */
-
 import React from "react";
 import {
   Compass,
@@ -15,6 +10,11 @@ import {
   CheckCircle,
   Clock,
   ExternalLink,
+  Sun,
+  CloudRain,
+  Droplets,
+  Wind,
+  Navigation,
 } from "lucide-react";
 import { LiveGuideAlert } from "../types";
 
@@ -37,122 +37,177 @@ export default function LiveTripGuide({
   const trafficAlerts = alerts.filter((a) => a.type === "Traffic");
 
   return (
-    <div className="bg-secondary-800 border border-secondary-700 text-white rounded-3xl p-6 shadow-xl relative overflow-hidden flex flex-col justify-between min-h-[460px]">
-      <div>
-        <div className="flex justify-between items-start border-b border-secondary-700 pb-3 mb-4.5">
-          <div className="flex items-center gap-2">
-            <Compass className="w-5.5 h-5.5 text-primary-400 animate-spin-slow" />
-            <h4 className="text-sm font-extrabold uppercase tracking-widest text-white">Live Companion OS</h4>
-          </div>
-          <span className="text-[9px] font-mono bg-primary-950 border border-primary-900 text-primary-400 px-2 py-0.5 rounded-md animate-pulse">
-            GPS Signal Linked
-          </span>
-        </div>
-
-        {/* GPS Speedometer & Mileposts HUD */}
-        <div className="grid grid-cols-3 gap-3.5 mb-5 text-center">
-          <div className="bg-secondary-900/80 border border-secondary-700 rounded-2xl p-3">
-            <span className="text-[8px] text-slate-500 uppercase font-mono block">GPS Speed</span>
-            <span className="text-lg font-extrabold text-white mt-1 block">78 km/h</span>
-          </div>
-          <div className="bg-secondary-900/80 border border-secondary-700 rounded-2xl p-3 col-span-2 text-left px-4">
-            <span className="text-[8px] text-slate-500 uppercase font-mono block">Current Node Transit</span>
-            <span className="text-xs font-bold text-slate-300 mt-1.5 block truncate">
-              {currentStop} ➜ {nextStop}
-            </span>
-          </div>
-        </div>
-
-        {/* Live Weather / Environmental HUD */}
-        <div className="bg-secondary-900/60 border border-secondary-700 rounded-2xl p-4.5 mb-5 flex justify-between items-center">
+    <div className="card card-elevated p-6 flex flex-col min-h-[460px] bg-gradient-to-br from-neutral-50 to-neutral-100">
+      <div className="flex-1">
+        {/* Header */}
+        <div className="flex justify-between items-start mb-5 pb-4 border-b border-neutral-200">
           <div className="flex items-center gap-3">
-            <CloudSun className="w-9 h-9 text-amber-400" />
+            <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center">
+              <Compass className="w-5.5 h-5.5 text-primary-600 animate-spin-slow" />
+            </div>
             <div>
-              <h5 className="text-xs font-bold text-white">Bangalore District Weather</h5>
-              <p className="text-[10px] text-slate-400 font-mono mt-0.5">Scattered afternoon rain showers possible</p>
+              <h4 className="font-display font-semibold text-neutral-900">Live Guide</h4>
+              <span className="badge badge-primary text-xs animate-pulse">GPS Active</span>
             </div>
           </div>
           <div className="text-right">
-            <span className="text-xl font-extrabold text-slate-200">25°C</span>
-            <span className="text-[8px] text-primary-400 block font-mono">Humid: 62%</span>
+            <p className="text-sm font-bold text-neutral-900">25°C</p>
+            <p className="text-xs text-neutral-500">Partly Cloudy · 62% Humidity</p>
           </div>
         </div>
 
-        {/* Live Warnings and Rerouting Modules */}
-        <div className="flex flex-col gap-3.5">
-          <h5 className="text-[10px] uppercase font-mono text-slate-500 tracking-wider">Active Guide Intelligence</h5>
+        {/* Current Leg HUD */}
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-5">
+          <div className="card p-4 text-center">
+            <span className="text-[10px] font-mono text-neutral-500 uppercase tracking-wider block mb-1">Current Leg</span>
+            <p className="font-semibold text-neutral-900 truncate">{currentStop}</p>
+          </div>
+          <div className="card p-4 text-center sm:col-span-2">
+            <span className="text-[10px] font-mono text-neutral-500 uppercase tracking-wider block mb-1">Next Stop</span>
+            <div className="flex items-center justify-center gap-2">
+              <Navigation className="w-4 h-4 text-primary-500" />
+              <span className="font-semibold text-neutral-900 truncate">{nextStop}</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Weather Card */}
+        <div className="card p-4 mb-5 bg-gradient-to-r from-primary-50 to-primary-100 border-primary-100">
+          <div className="flex items-center justify-between">
+            <div className="flex items-center gap-3">
+              <div className="w-12 h-12 rounded-xl bg-white/80 flex items-center justify-center shadow-sm">
+                <Sun className="w-6 h-6 text-amber-500" />
+              </div>
+              <div>
+                <h5 className="font-semibold text-neutral-900">Weather at Destination</h5>
+                <p className="text-sm text-neutral-600">Partly cloudy · Light breeze · Good visibility</p>
+              </div>
+            </div>
+            <div className="text-right">
+              <div className="flex items-center gap-4 text-sm">
+                <span className="flex items-center gap-1">
+                  <Droplets className="w-3.5 h-3.5 text-blue-500" />
+                  <span className="font-medium text-neutral-900">62%</span>
+                </span>
+                <span className="flex items-center gap-1">
+                  <Wind className="w-3.5 h-3.5 text-blue-500" />
+                  <span className="font-medium text-neutral-900">8 km/h</span>
+                </span>
+              </div>
+              <p className="text-2xl font-extrabold text-neutral-900 mt-1">25°</p>
+            </div>
+          </div>
+        </div>
+
+        {/* Alerts Section */}
+        <div>
+          <div className="flex items-center justify-between mb-4">
+            <h5 className="font-semibold text-neutral-900">Active Intelligence</h5>
+            <span className="badge bg-neutral-100 border-neutral-200 text-neutral-600">
+              {alerts.length} alert{alerts.length !== 1 ? "s" : ""}
+            </span>
+          </div>
 
           {alerts.length === 0 ? (
-            <div className="text-center py-6 bg-secondary-900/40 border border-secondary-700 rounded-2xl text-slate-500 text-xs font-medium">
-              Scanning environmental signals... System clean.
+            <div className="card p-6 text-center border-2 border-dashed border-neutral-200">
+              <div className="w-12 h-12 rounded-xl bg-primary-100 flex items-center justify-center mx-auto mb-3">
+                <CheckCircle className="w-6 h-6 text-primary-500" />
+              </div>
+              <p className="font-medium text-neutral-900">All systems clear</p>
+              <p className="text-sm text-neutral-500 mt-1">No weather, traffic, or routing issues detected</p>
             </div>
           ) : (
-            alerts.map((alert) => {
-              const isLoading = applyAlertLoading === alert.id;
-              return (
-                <div
-                  key={alert.id}
-                  className={`p-4 rounded-2xl border transition-all ${
-                    alert.isApplied
-                      ? "bg-secondary-900/40 border-secondary-700 opacity-60"
-                      : alert.severity === "Critical" || alert.severity === "Warning"
-                      ? "bg-amber-950/40 border-amber-900/45 text-amber-200"
-                      : "bg-secondary-900/60 border-secondary-700 text-slate-300"
-                  }`}
-                >
-                  <div className="flex items-start gap-2.5">
-                    <AlertTriangle className={`w-4 h-4 shrink-0 mt-0.5 ${alert.severity === "Warning" ? "text-amber-400" : "text-primary-400"}`} />
-                    <div className="flex-1">
-                      <p className="text-xs font-medium leading-relaxed">{alert.message}</p>
+            <div className="space-y-3" role="list" aria-label="Travel alerts">
+              {alerts.map((alert) => {
+                const isLoading = applyAlertLoading === alert.id;
+                const isCritical = alert.severity === "Critical" || alert.severity === "Warning";
 
-                      {alert.suggestedAlternative && (
-                        <div className="mt-3.5 pt-3 border-t border-secondary-700/60 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-                          <span className="text-[10px] text-slate-400 flex items-center gap-1">
-                            <Lightbulb className="w-3.5 h-3.5 text-primary-400 shrink-0" />
-                            Alternative: {alert.suggestedAlternative.substring(0, 32)}...
+                return (
+                  <div
+                    key={alert.id}
+                    className={`card p-4 transition-all relative overflow-hidden ${
+                      alert.isApplied
+                        ? "bg-neutral-50 border-neutral-200 opacity-60"
+                        : isCritical
+                        ? "bg-warning-50 border-warning-200"
+                        : "bg-info-50 border-info-200"
+                    }`}
+                    role="listitem"
+                  >
+                    <div className="flex items-start gap-3">
+                      <div className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 ${
+                        isCritical ? "bg-warning-100 text-warning-600" : "bg-info-100 text-info-600"
+                      }`}>
+                        <AlertTriangle className="w-4.5 h-4.5" />
+                      </div>
+                      <div className="flex-1 min-w-0">
+                        <div className="flex items-start justify-between gap-2">
+                          <p className="text-sm font-medium text-neutral-900 leading-relaxed flex-1">
+                            {alert.message}
+                          </p>
+                          <span className={`badge ${isCritical ? "bg-warning-100 border-warning-200 text-warning-700" : "bg-info-100 border-info-200 text-info-700"} shrink-0`}>
+                            {alert.type}
                           </span>
-
-                          {alert.isApplied ? (
-                            <span className="text-[9px] text-primary-400 font-bold bg-primary-950/60 border border-primary-900/60 px-2 py-0.5 rounded flex items-center gap-1 self-start sm:self-auto">
-                              <CheckCircle className="w-3 h-3" /> Implemented
-                            </span>
-                          ) : (
-                            <button
-                              onClick={() => onApplyAlert(alert.id)}
-                              disabled={isLoading}
-                              className="px-3 py-1 bg-primary-400 hover:bg-primary-500 text-secondary-900 font-bold rounded-xl text-[10px] flex items-center gap-1 cursor-pointer shadow-sm self-start sm:self-auto shrink-0 transition-colors"
-                            >
-                              {isLoading ? (
-                                <span className="w-3 h-3 border-2 border-secondary-900 border-t-transparent rounded-full animate-spin" />
-                              ) : (
-                                <>
-                                  <RefreshCw className="w-3 h-3" />
-                                  Optimize Route
-                                </>
-                              )}
-                            </button>
-                          )}
                         </div>
-                      )}
+
+                        {alert.suggestedAlternative && (
+                          <div className="mt-3 pt-3 border-t border-neutral-200">
+                            <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                              <div className="flex items-center gap-2 text-sm text-neutral-600">
+                                <Lightbulb className="w-4 h-4 text-primary-500 shrink-0" />
+                                <span className="truncate">Alternative: {alert.suggestedAlternative}</span>
+                              </div>
+                              {alert.isApplied ? (
+                                <span className="badge badge-success gap-1.5 shrink-0">
+                                  <CheckCircle className="w-3.5 h-3.5" />
+                                  Applied
+                                </span>
+                              ) : (
+                                <button
+                                  onClick={() => onApplyAlert(alert.id)}
+                                  disabled={isLoading}
+                                  className="btn btn-primary btn-sm gap-1.5 shrink-0"
+                                >
+                                  {isLoading ? (
+                                    <>
+                                      <span className="w-3.5 h-3.5 border-2 border-white/40 border-t-transparent rounded-full animate-spin" />
+                                      Applying…
+                                    </>
+                                  ) : (
+                                    <>
+                                      <RefreshCw className="w-3.5 h-3.5" />
+                                      Apply Fix
+                                    </>
+                                  )}
+                                </button>
+                              )}
+                            </div>
+                          </div>
+                        )}
+                      </div>
                     </div>
                   </div>
-                </div>
-              );
-            })
+                );
+              })}
+            </div>
           )}
         </div>
       </div>
 
-      {/* Speed Dial / Nav HUD footer */}
-      <div className="mt-6 pt-4 border-t border-secondary-700/80 flex items-center justify-between text-[11px] text-slate-400">
-        <span className="flex items-center gap-1">
-          <Clock className="w-3.5 h-3.5 text-slate-500" />
-          ETA: 2h 15m remaining
-        </span>
-        <span className="flex items-center gap-1">
-          <Map className="w-3.5 h-3.5 text-slate-500" />
-          Distance: 145 km total
-        </span>
+      {/* Footer HUD */}
+      <div className="mt-5 pt-4 border-t border-neutral-200 flex flex-col sm:flex-row items-center justify-between gap-3 text-sm text-neutral-500">
+        <div className="flex items-center gap-2">
+          <Clock className="w-4 h-4" />
+          <span>ETA: 2h 15m remaining</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Map className="w-4 h-4" />
+          <span>Distance: 145 km total</span>
+        </div>
+        <div className="flex items-center gap-2">
+          <Navigation className="w-4 h-4" />
+          <span>Speed: ~78 km/h</span>
+        </div>
       </div>
     </div>
   );
