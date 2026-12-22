@@ -2,6 +2,7 @@ import { Router } from "express";
 import { Type } from "@google/genai";
 import { prisma, toJson } from "../db.js";
 import { requireAuth, type AuthedRequest } from "../middleware/auth.js";
+import { requireTripOwnership, type TripScopedRequest } from "../middleware/trip.js";
 import { generateAllPlans, type PlanningInputs, type GeneratedPlan } from "../planning/index.js";
 import { materializeActivePlan, serializeTrip } from "../planning/persist.js";
 import { ai } from "../ai.js";
@@ -78,6 +79,12 @@ router.get("/:id", async (req: AuthedRequest, res) => {
   }
   const serialized = await serializeTrip(trip.id);
   res.json({ trip: serialized });
+});
+
+// Days, activities, bookings, expenses and alerts go with it via onDelete: Cascade.
+router.delete("/:id", requireTripOwnership, async (req: TripScopedRequest, res) => {
+  await prisma.trip.delete({ where: { id: req.trip!.id } });
+  res.json({ status: "success" });
 });
 
 router.post("/parse-description", async (req: AuthedRequest, res) => {

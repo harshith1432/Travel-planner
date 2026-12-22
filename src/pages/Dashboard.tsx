@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
-import { Compass, Plus, MapPin, Wallet, ArrowRight, LogOut, Calendar, TrendingUp, Settings } from "lucide-react";
+import { Compass, Plus, MapPin, Wallet, ArrowRight, LogOut, Calendar, TrendingUp, Settings, Trash2 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import Header from "../components/Header";
 import { useToaster } from "../components/Toaster";
@@ -24,6 +24,7 @@ export default function Dashboard() {
   const [trips, setTrips] = useState<TripSummary[]>([]);
   const [loading, setLoading] = useState(true);
   const [deleteConfirm, setDeleteConfirm] = useState<string | null>(null);
+  const [deleting, setDeleting] = useState(false);
 
   useEffect(() => {
     fetch("/api/trips")
@@ -34,13 +35,16 @@ export default function Dashboard() {
   }, [toast]);
 
   const handleDelete = async (id: string) => {
+    setDeleting(true);
     try {
-      await fetch(`/api/trips/${id}`, { method: "DELETE" });
+      const res = await fetch(`/api/trips/${id}`, { method: "DELETE" });
+      if (!res.ok) throw new Error(`Delete failed with status ${res.status}`);
       setTrips((prev) => prev.filter((t) => t.id !== id));
       toast({ type: "success", title: "Trip deleted" });
     } catch {
-      toast({ type: "error", title: "Could not delete trip" });
+      toast({ type: "error", title: "Could not delete trip", message: "Please try again." });
     }
+    setDeleting(false);
     setDeleteConfirm(null);
   };
 
@@ -161,6 +165,15 @@ export default function Dashboard() {
                     </div>
                   </div>
                 </Link>
+                <div className="relative mt-6 pt-4 -mb-2 border-t border-neutral-200 flex justify-end">
+                  <button
+                    onClick={() => setDeleteConfirm(activeTrip.id)}
+                    className="btn btn-ghost btn-sm hover:text-danger-600"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    Delete trip
+                  </button>
+                </div>
               </div>
             </section>
 
@@ -229,7 +242,7 @@ export default function Dashboard() {
                             {trip.durationDays} day{trip.durationDays !== 1 ? "s" : ""} • ₹{trip.totalBudget.toLocaleString()}
                           </p>
                         </div>
-                        <div className="flex items-center gap-1 shrink-0 opacity-0 group-hover:opacity-100 transition-opacity">
+                        <div className="flex items-center gap-1 shrink-0">
                           <button
                             onClick={(e) => {
                               e.preventDefault();
@@ -239,7 +252,7 @@ export default function Dashboard() {
                             className="p-2 rounded-lg text-neutral-400 hover:text-danger-600 hover:bg-danger-50 transition-colors"
                             aria-label="Delete trip"
                           >
-                            <svg className="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg>
+                            <Trash2 className="w-4 h-4" />
                           </button>
                         </div>
                       </div>
@@ -267,7 +280,7 @@ export default function Dashboard() {
                 <p className="text-neutral-600 mb-6">This will permanently remove the trip and all its data. This action cannot be undone.</p>
                 <div className="flex justify-end gap-3">
                   <button onClick={() => setDeleteConfirm(null)} className="btn btn-secondary">Cancel</button>
-                  <button onClick={() => handleDelete(deleteConfirm)} className="btn btn-danger">Delete trip</button>
+                  <button onClick={() => handleDelete(deleteConfirm)} disabled={deleting} className="btn btn-danger">Delete trip</button>
                 </div>
               </div>
             </div>
