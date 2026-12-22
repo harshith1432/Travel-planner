@@ -6,6 +6,7 @@
 import express from "express";
 import "express-async-errors"; // patches Express 4 to forward rejected async handlers to error middleware
 import cookieParser from "cookie-parser";
+import { rateLimit } from "express-rate-limit";
 import path from "path";
 import fs from "fs";
 import { createServer as createViteServer } from "vite";
@@ -17,6 +18,7 @@ import bookingsExpensesRoutes from "./routes/bookingsExpenses.js";
 import tripActionRoutes from "./routes/tripActions.js";
 import companionRoutes from "./routes/companions.js";
 import safetyRoutes from "./routes/safety.js";
+import { API_RATE_LIMIT, TRUST_PROXY_HOPS } from "./middleware/rateLimit.js";
 
 dotenv.config();
 
@@ -38,6 +40,8 @@ const projectRoot = process.cwd();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
+
+app.set("trust proxy", TRUST_PROXY_HOPS);
 
 app.use(express.json());
 app.use(cookieParser());
@@ -81,7 +85,7 @@ async function bootstrap() {
     if (fs.existsSync(indexHtml)) {
       // Combined deploy: this server also serves the built SPA.
       app.use(express.static(distPath));
-      app.get("*", (req, res) => res.sendFile(indexHtml));
+      app.get("*", rateLimit(API_RATE_LIMIT), (req, res) => res.sendFile(indexHtml));
     } else {
       // API-only deploy (e.g. Render, with the frontend hosted separately on Vercel).
       app.get("*", (req, res) => res.status(404).json({ error: "Not found. This is an API-only deployment." }));
