@@ -204,7 +204,7 @@ export default function Dashboard() {
                   </div>
                   <div>
                     <p className="font-semibold text-neutral-900">Safety</p>
-                    <p className="text-xs text-neutral-500">SOS & location sharing</p>
+                    <p className="text-xs text-neutral-500">Call 112 or send your location</p>
                   </div>
                 </Link>
                 <Link to={`/trips/${activeTrip.id}?tab=companions`} className="card card-interactive p-5 flex items-center gap-4 group">

@@ -197,14 +197,6 @@ export interface SafetyContact {
   address: string;
 }
 
-export interface SafetyStatus {
-  isSOSActive: boolean;
-  sosTriggerTime?: string;
-  liveLocationShared: boolean;
-  contacts: SafetyContact[];
-  nearestSafeZone: string;
-}
-
 export interface OptimizedPlan extends ItineraryResponse {
   planType: "A" | "B" | "C" | "D" | "E";
   planName: string; // e.g. "Maximum Attractions", "Least Cost", etc.

@@ -15,6 +15,11 @@ export function buildPlaceSearchLink(name: string, city: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${query}`;
 }
 
+/** Google Maps pin at exact coordinates. */
+export function buildCoordsLink(lat: string, lon: string): string {
+  return `https://www.google.com/maps/search/?api=1&query=${lat},${lon}`;
+}
+
 /** Google Maps directions deep link — real public URL scheme, no API key needed. Shows actual bus stops/routes for transit mode. */
 function buildDirectionsLink(origin: Coord, dest: Coord, mode: "walking" | "transit" | "driving"): string {
   const originParam = `${origin.lat},${origin.lon}`;

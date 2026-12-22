@@ -165,7 +165,7 @@ export default function LiveTripMode({ activities }: LiveTripModeProps) {
           <h4 className="font-semibold text-white mb-2">Ready to start live tracking?</h4>
           <p className="text-neutral-400 text-sm max-w-md mx-auto">
             Enable real-time GPS tracking, move-time notifications, and arrival detection for today's itinerary.
-            We'll request location and notification permissions.
+            We'll request location and notification permissions. Your location stays on this device and is not shared with anyone.
           </p>
         </div>
       ) : !current ? (
@@ -190,7 +190,7 @@ export default function LiveTripMode({ activities }: LiveTripModeProps) {
               userLocation ? "bg-primary-500/20 text-primary-300" : "bg-warning-500/20 text-warning-300"
             }`}>
               <LocateFixed className="w-3.5 h-3.5" />
-              {userLocation ? "Live location active" : locationError || "Acquiring location…"}
+              {userLocation ? "Location on (this device only)" : locationError || "Acquiring location…"}
             </span>
           </div>
 

@@ -1,76 +1,102 @@
-import React, { useState, useEffect } from "react";
+import { useState } from "react";
 import {
   ShieldAlert,
   Phone,
   MapPin,
   Share2,
-  AlertOctagon,
-  CheckCircle,
-  Radio,
   LifeBuoy,
   PhoneCall,
   AlertTriangle,
-  CheckCircle2,
-  X,
+  LocateFixed,
+  MessageSquare,
+  MessageCircle,
+  ExternalLink,
 } from "lucide-react";
 import { SafetyContact } from "../types";
+import { buildCoordsLink, buildPlaceSearchLink } from "../lib/bookingLinks";
 
 interface SafetySOSPanelProps {
-  isSOSActive: boolean;
-  liveLocationShared: boolean;
   contacts: SafetyContact[];
-  nearestSafeZone: string;
-  onToggleSOS: (active: boolean) => void;
-  onToggleLocationShare: (share: boolean) => void;
 }
 
-export default function SafetySOSPanel({
-  isSOSActive,
-  liveLocationShared,
-  contacts = [],
-  nearestSafeZone = "",
-  onToggleSOS,
-  onToggleLocationShare,
-}: SafetySOSPanelProps) {
-  const [countdown, setCountdown] = useState<number | null>(null);
-  const [activeTab, setActiveTab] = useState<"sos" | "contacts" | "zones">("sos");
+interface Position {
+  lat: string;
+  lon: string;
+  accuracyMeters: number;
+  time: string;
+}
 
-  useEffect(() => {
-    let interval: any;
-    if (countdown !== null && countdown > 0) {
-      interval = setInterval(() => {
-        setCountdown((c) => (c !== null ? c - 1 : null));
-      }, 1000);
-    } else if (countdown === 0) {
-      onToggleSOS(true);
-      setCountdown(null);
-    }
-    return () => clearInterval(interval);
-  }, [countdown, onToggleSOS]);
+const NEARBY_LINKS = [
+  { label: "Police stations near me", url: buildPlaceSearchLink("police station", "near me") },
+  { label: "Hospitals near me", url: buildPlaceSearchLink("hospital", "near me") },
+];
 
-  const triggerSOSCountdown = () => {
-    if (isSOSActive) {
-      onToggleSOS(false);
-    } else {
-      setCountdown(5);
+function describeLocationError(err: GeolocationPositionError): string {
+  switch (err.code) {
+    case err.PERMISSION_DENIED:
+      return "Location access is blocked. Allow location for this site in your browser settings, then try again.";
+    case err.TIMEOUT:
+      return "Finding your location took too long. Move near a window or outdoors, then try again.";
+    default:
+      return "Your location is unavailable right now. Check that location is turned on for this device, then try again.";
+  }
+}
+
+export default function SafetySOSPanel({ contacts = [] }: SafetySOSPanelProps) {
+  const [activeTab, setActiveTab] = useState<"sos" | "contacts" | "nearby">("sos");
+  const [position, setPosition] = useState<Position | null>(null);
+  const [locating, setLocating] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const handleLocate = () => {
+    if (!("geolocation" in navigator)) {
+      setError("This browser can't read your location. Describe where you are when you call or text.");
+      return;
     }
+    setError(null);
+    setLocating(true);
+    navigator.geolocation.getCurrentPosition(
+      ({ coords, timestamp }) => {
+        setPosition({
+          lat: coords.latitude.toFixed(6),
+          lon: coords.longitude.toFixed(6),
+          accuracyMeters: Math.round(coords.accuracy),
+          time: new Date(timestamp).toLocaleTimeString("en-IN", { hour: "2-digit", minute: "2-digit" }),
+        });
+        setLocating(false);
+      },
+      (err) => {
+        setError(describeLocationError(err));
+        setLocating(false);
+      },
+      { enableHighAccuracy: true, maximumAge: 0, timeout: 15000 }
+    );
   };
 
-  const cancelSOSCountdown = () => {
-    setCountdown(null);
+  const message = position
+    ? `I need help. My location at ${position.time} (accurate to about ${position.accuracyMeters} m): ${buildCoordsLink(position.lat, position.lon)}`
+    : "";
+
+  const handleShare = async () => {
+    try {
+      await navigator.share({ text: message });
+    } catch (err) {
+      // AbortError just means the user closed the share sheet
+      if ((err as Error).name !== "AbortError") setError("Could not open the share menu. Use SMS or WhatsApp instead.");
+    }
   };
 
   const tabs = [
     { id: "sos", label: "SOS", icon: AlertTriangle },
     { id: "contacts", label: "Contacts", icon: Phone },
-    { id: "zones", label: "Safe Zones", icon: LifeBuoy },
+    { id: "nearby", label: "Nearby", icon: LifeBuoy },
   ];
 
   return (
     <div className="card card-elevated p-6 flex flex-col min-h-[480px]">
       <div className="flex-1">
         {/* Header */}
-        <div className="flex justify-between items-center mb-6">
+        <div className="flex flex-wrap justify-between items-center gap-3 mb-6">
           <div className="flex items-center gap-3">
             <div className="w-10 h-10 rounded-xl bg-danger-50 flex items-center justify-center">
               <ShieldAlert className="w-5.5 h-5.5 text-danger-600" />
@@ -78,7 +104,7 @@ export default function SafetySOSPanel({
             <h4 className="font-display font-semibold text-neutral-900">Safety & SOS</h4>
           </div>
 
-          <div className="flex gap-1 bg-neutral-100 rounded-xl p-1" role="tablist">
+          <div className="flex flex-wrap gap-1 bg-neutral-100 rounded-xl p-1" role="tablist">
             {tabs.map((tab) => (
               <button
                 key={tab.id}
@@ -89,7 +115,7 @@ export default function SafetySOSPanel({
                   activeTab === tab.id ? "btn-primary" : "btn-ghost text-neutral-600 hover:text-neutral-900"
                 }`}
               >
-                <tab.icon className="w-4 h-4" />
+                <tab.icon className="w-4 h-4 hidden sm:block" />
                 {tab.label}
               </button>
             ))}
@@ -98,71 +124,75 @@ export default function SafetySOSPanel({
 
         {/* SOS Tab */}
         {activeTab === "sos" && (
-          <div className="flex flex-col items-center justify-center py-4" role="tabpanel">
-            {countdown !== null ? (
-              <div className="w-full max-w-md text-center animate-pulse">
-                <div className="relative mx-auto mb-6">
-                  <div className="w-32 h-32 bg-danger-100 border border-danger-200 rounded-full flex flex-col items-center justify-center text-danger-600 shadow-inner">
-                    <span className="text-5xl font-extrabold font-mono">{countdown}</span>
-                    <span className="text-[10px] font-bold uppercase tracking-wider mt-1">Countdown</span>
-                  </div>
-                  <div className="absolute inset-0 rounded-full border-4 border-danger-200 animate-ping" />
-                </div>
-                <h5 className="font-semibold text-neutral-900 mb-1">Triggering SOS Emergency Services</h5>
-                <p className="text-sm text-neutral-500 mb-4">Broadcasting real-time coordinates in {countdown}s</p>
-                <button
-                  onClick={cancelSOSCountdown}
-                  className="btn btn-secondary"
-                >
-                  <X className="w-4 h-4" />
-                  Cancel Trigger
-                </button>
-              </div>
-            ) : isSOSActive ? (
-              <div className="w-full max-w-md text-center">
-                <div className="relative mx-auto mb-6">
-                  <div className="w-32 h-32 bg-danger-500 border-4 border-danger-100 rounded-full flex items-center justify-center text-white shadow-lg">
-                    <Radio className="w-14 h-14" />
-                    <span className="absolute inset-0 rounded-full bg-danger-500 opacity-20 animate-ping" />
-                  </div>
-                </div>
-                <h5 className="font-display font-bold text-danger-600 uppercase tracking-widest mb-2">SOS ACTIVE & BROADCASTING</h5>
-                <p className="text-sm text-neutral-500 max-w-xs mx-auto mb-6 leading-relaxed">
-                  State police terminal and emergency response channels have locked your GPS. Location is shared with emergency contacts.
-                </p>
+          <div className="w-full max-w-md mx-auto py-4" role="tabpanel">
+            <a href="tel:112" className="btn btn-danger btn-lg w-full gap-3">
+              <PhoneCall className="w-6 h-6" />
+              Call 112 (Emergency)
+            </a>
+            <p className="text-sm text-neutral-600 text-center mt-3 leading-relaxed">
+              This app does not contact the police, emergency services or your contacts for you. You need to call or send a message yourself.
+            </p>
 
-                <div className="flex flex-col sm:flex-row gap-3 justify-center">
-                  <a
-                    href="tel:112"
-                    className="btn btn-danger gap-2"
-                  >
-                    <PhoneCall className="w-4 h-4" />
-                    Call 112 (Emergency)
-                  </a>
-                  <button
-                    onClick={() => onToggleSOS(false)}
-                    className="btn btn-secondary"
-                  >
-                    <CheckCircle2 className="w-4 h-4" />
-                    Deactivate SOS
-                  </button>
-                </div>
-              </div>
-            ) : (
-              <div className="w-full max-w-md text-center">
-                <button
-                  onClick={triggerSOSCountdown}
-                  className="w-32 h-32 mx-auto mb-6 bg-danger-50 border-2 border-danger-100 rounded-full flex flex-col items-center justify-center text-danger-600 hover:scale-105 hover:bg-danger-100 transition-all cursor-pointer shadow-sm group"
-                >
-                  <AlertTriangle className="w-12 h-12 group-hover:animate-bounce" />
-                  <span className="text-[10px] font-bold uppercase tracking-wider mt-2">SOS Panic</span>
-                </button>
-                <h5 className="font-semibold text-neutral-900 mb-2">Trigger Emergency SOS</h5>
-                <p className="text-sm text-neutral-500 max-w-xs mx-auto mb-6 leading-relaxed">
-                  Hold or click to trigger local safety agencies, women's cell outposts, and medical hotlines. 5-second countdown before activation.
+            <div className="mt-6 pt-6 border-t border-neutral-200">
+              <h5 className="font-semibold text-neutral-900 mb-1">Send your location</h5>
+              <p className="text-sm text-neutral-500 mb-4 leading-relaxed">
+                Get your position, then choose who to send it to. Nothing is sent until you press send in your messaging app.
+              </p>
+
+              <button onClick={handleLocate} disabled={locating} className="btn btn-secondary w-full">
+                <LocateFixed className="w-4 h-4" />
+                {locating ? "Finding your location…" : position ? "Update my location" : "Get my location"}
+              </button>
+
+              {error && (
+                <p className="mt-3 p-3 rounded-xl bg-warning-50 border border-warning-500 text-sm text-neutral-900" role="alert">
+                  {error} You can still call 112.
                 </p>
-              </div>
-            )}
+              )}
+
+              {position && (
+                <div className="mt-4 p-4 bg-neutral-50 border border-neutral-200 rounded-2xl">
+                  <p className="font-mono font-semibold text-neutral-900">
+                    {position.lat}, {position.lon}
+                  </p>
+                  <p className="text-sm text-neutral-500 mt-1">
+                    Accurate to about {position.accuracyMeters} m, read at {position.time}
+                  </p>
+                  <a
+                    href={buildCoordsLink(position.lat, position.lon)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-1 text-sm font-semibold text-primary-600 mt-2"
+                  >
+                    Check it on Google Maps
+                    <ExternalLink className="w-3.5 h-3.5" />
+                  </a>
+
+                  <div className="flex flex-wrap gap-2 mt-4">
+                    {/* "?&body=" is the form both iOS and Android accept without a recipient */}
+                    <a href={`sms:?&body=${encodeURIComponent(message)}`} className="btn btn-primary flex-1">
+                      <MessageSquare className="w-4 h-4" />
+                      SMS
+                    </a>
+                    <a
+                      href={`https://wa.me/?text=${encodeURIComponent(message)}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="btn btn-primary flex-1"
+                    >
+                      <MessageCircle className="w-4 h-4" />
+                      WhatsApp
+                    </a>
+                    {"share" in navigator && (
+                      <button onClick={handleShare} className="btn btn-secondary flex-1">
+                        <Share2 className="w-4 h-4" />
+                        Other apps
+                      </button>
+                    )}
+                  </div>
+                </div>
+              )}
+            </div>
           </div>
         )}
 
@@ -209,56 +239,23 @@ export default function SafetySOSPanel({
           </div>
         )}
 
-        {/* Safe Zones Tab */}
-        {activeTab === "zones" && (
-          <div className="bg-neutral-900 text-neutral-200 border border-neutral-700 rounded-2xl p-5" role="tabpanel">
-            <div className="flex items-center gap-3 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-primary-900/30 flex items-center justify-center">
-                <LifeBuoy className="w-5 h-5 text-primary-400" />
-              </div>
-              <div>
-                <h5 className="font-display font-semibold text-white">CCTV Guarded Safe Node</h5>
-                <p className="text-[10px] text-primary-300 font-mono uppercase tracking-wider">Verified secure location</p>
-              </div>
-            </div>
-            <p className="text-sm text-neutral-300 leading-relaxed mb-4">
-              Nearest verified secure safe zone point:
-              <strong className="text-white block mt-1">{nearestSafeZone || "Loading..."}</strong>
+        {/* Nearby Help Tab */}
+        {activeTab === "nearby" && (
+          <div className="w-full max-w-md mx-auto py-4" role="tabpanel">
+            <p className="text-sm text-neutral-500 mb-4 leading-relaxed">
+              These open a Google Maps search. Check opening hours and phone numbers there before you go.
             </p>
-            <div className="text-[10px] text-neutral-500 leading-relaxed pt-3 border-t border-neutral-800">
-              *Safe zones are 24/7 CCTV guarded police kiosks equipped with automatic emergency call terminals and direct police hotline.
+            <div className="flex flex-col gap-3">
+              {NEARBY_LINKS.map((link) => (
+                <a key={link.label} href={link.url} target="_blank" rel="noopener noreferrer" className="btn btn-secondary">
+                  <MapPin className="w-4 h-4" />
+                  {link.label}
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              ))}
             </div>
           </div>
         )}
-      </div>
-
-      {/* Location Sharing Footer */}
-      <div className="mt-5 pt-5 border-t border-neutral-200 flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center">
-            <Share2 className="w-5 h-5 text-primary-600" />
-          </div>
-          <div>
-            <h5 className="font-semibold text-neutral-900 text-sm">Broadcast Coordinates</h5>
-            <p className="text-[10px] text-neutral-500 font-mono">End-to-end encrypted location sharing</p>
-          </div>
-        </div>
-
-        <button
-          onClick={() => onToggleLocationShare(!liveLocationShared)}
-          className={`relative inline-flex h-6 w-12 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ${
-            liveLocationShared ? "bg-primary-500" : "bg-neutral-200"
-          }`}
-          role="switch"
-          aria-checked={liveLocationShared}
-          aria-label={liveLocationShared ? "Stop sharing location" : "Start sharing location"}
-        >
-          <span
-            className={`pointer-events-none inline-block h-4 w-4 transform rounded-full bg-white shadow-md transition-transform duration-200 ${
-              liveLocationShared ? "translate-x-6" : "translate-x-0"
-            }`}
-          />
-        </button>
       </div>
     </div>
   );

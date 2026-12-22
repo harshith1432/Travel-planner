@@ -12,9 +12,7 @@ interface MapVisualizerProps {
   currentLocation: string;
   destination: string;
   dayByDay: any[];
-  safetyContacts: any[];
   companions: any[];
-  sosActive: boolean;
   hotel?: HotelPin | null;
   userLocation?: { lat: number; lon: number } | null;
 }
@@ -28,14 +26,12 @@ export default function MapVisualizer({
   currentLocation,
   destination,
   dayByDay = [],
-  safetyContacts = [],
   companions = [],
-  sosActive,
   hotel = null,
   userLocation = null,
 }: MapVisualizerProps) {
   const [zoomLevel, setZoomLevel] = useState(1);
-  const [activeLayer, setActiveLayer] = useState<"route" | "safety" | "companions">("route");
+  const [activeLayer, setActiveLayer] = useState<"route" | "companions">("route");
   const [selectedPin, setSelectedPin] = useState<string | null>(null);
 
   const allActivities = useMemo(() =>
@@ -121,11 +117,6 @@ export default function MapVisualizer({
     { name: "Priya Nair", x: 250, y: 175, avatar: companions[1]?.avatar, id: "comp-2" },
   ], [companions]);
 
-  const safetyPins = useMemo(() => [
-    { name: "Victoria Hospital", x: 420, y: 70, type: "hospital" as const },
-    { name: "Majestic Police Station", x: 430, y: 40, type: "police" as const },
-  ], []);
-
   const getPinColor = (type: string) => {
     switch (type) {
       case "hotel": return "#fbbf24";
@@ -163,7 +154,7 @@ export default function MapVisualizer({
         <div className="flex items-center gap-2">
           {/* Layer Tabs */}
           <div className="flex gap-1 bg-neutral-100 rounded-xl p-1" role="tablist">
-            {(["route", "safety", "companions"] as const).map((layer) => (
+            {(["route", "companions"] as const).map((layer) => (
               <button
                 key={layer}
                 onClick={() => setActiveLayer(layer)}
@@ -218,14 +209,6 @@ export default function MapVisualizer({
             <rect width="100%" height="100%" fill="url(#grid)" />
           </svg>
         </div>
-
-        {/* SOS Pulse */}
-        {sosActive && (
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 pointer-events-none">
-            <div className="w-64 h-64 rounded-full bg-danger-500/10 animate-ping" />
-            <div className="absolute inset-0 w-32 h-32 rounded-full bg-danger-500/20 animate-ping" style={{ animationDelay: "500ms" }} />
-          </div>
-        )}
 
         {/* Map SVG */}
         <svg
@@ -337,42 +320,6 @@ export default function MapVisualizer({
                 )}
               </g>
             ))}
-
-          {/* Safety Layer */}
-          {activeLayer === "safety" &&
-            safetyPins.map((safe) => (
-              <g
-                key={safe.name}
-                className="cursor-pointer"
-                onClick={() => setSelectedPin(safe.name)}
-                role="button"
-                tabIndex={0}
-                onKeyDown={(e) => { if (e.key === "Enter" || e.key === " ") setSelectedPin(safe.name); }}
-                aria-label={`${safe.name}, ${safe.type}`}
-              >
-                <circle
-                  cx={safe.x}
-                  cy={safe.y}
-                  r="16"
-                  fill={safe.type === "hospital" ? "rgba(239, 68, 68, 0.15)" : "rgba(59, 130, 246, 0.15)"}
-                />
-                <circle
-                  cx={safe.x}
-                  cy={safe.y}
-                  r="9"
-                  fill={safe.type === "hospital" ? "var(--color-danger-500)" : "var(--color-info-500)"}
-                />
-                {safe.type === "hospital" && (
-                  <>
-                    <line x1={safe.x} y1={safe.y - 6} x2={safe.x} y2={safe.y + 6} stroke="var(--color-danger-500)" strokeWidth="2" strokeLinecap="round" />
-                    <line x1={safe.x - 6} y1={safe.y} x2={safe.x + 6} y2={safe.y} stroke="var(--color-danger-500)" strokeWidth="2" strokeLinecap="round" />
-                  </>
-                )}
-                {safe.type === "police" && (
-                  <circle cx={safe.x} cy={safe.y} r="5" fill="white" />
-                )}
-              </g>
-            ))}
         </svg>
 
         {/* Selected Pin Info Card */}
@@ -384,12 +331,11 @@ export default function MapVisualizer({
                   <Radio className="w-5 h-5 text-primary-600" />
                 </div>
                 <div>
-                  <span className="badge badge-primary text-xs">Radar Lock</span>
+                  <span className="badge badge-primary text-xs">Selected</span>
                   <h5 className="font-semibold text-neutral-900 mt-1">{selectedPin}</h5>
                   <p className="text-sm text-neutral-500">
                     {stops.find((s) => s.name === selectedPin)?.desc ||
-                      companionPins.find((c) => c.name === selectedPin)?.name + " is tracking nearby" ||
-                      "Verified emergency medical/police outpost"}
+                      "Travel companion. This is a sample position, not a live location."}
                   </p>
                 </div>
               </div>
@@ -404,48 +350,29 @@ export default function MapVisualizer({
           </div>
         )}
 
-        {/* SOS Alert Overlay */}
-        {sosActive && (
-          <div className="absolute inset-0 bg-danger-950/30 border-2 border-danger-500/50 flex items-center justify-center pointer-events-none animate-in">
-            <div className="bg-danger-900 border border-danger-500 rounded-2xl px-5 py-3 flex items-center gap-3 animate-pulse shadow-xl">
-              <Radio className="w-6 h-6 text-white animate-pulse" />
-              <div className="text-left">
-                <p className="text-[10px] uppercase font-mono tracking-widest text-danger-200">SOS Signal Live</p>
-                <p className="text-sm font-bold text-white">Emergency coordinates broadcasting</p>
+        {/* Legend: hidden while the info card is open, which it would cover */}
+        {!selectedPin && (
+          <div className="absolute bottom-4 left-4 pointer-events-none">
+            <div className="bg-white/90 backdrop-blur-sm border border-neutral-200 rounded-xl p-3 shadow-lg flex flex-wrap gap-4 text-xs">
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-3 rounded-full bg-primary-500" />
+                <span className="text-neutral-600">Route</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-3 rounded-full bg-primary-500" />
+                <span className="text-neutral-600">Start/End</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-3 rounded-full bg-amber-500" />
+                <span className="text-neutral-600">Hotel</span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                <div className="w-3 h-3 rounded-full bg-info-500" />
+                <span className="text-neutral-600">Companions</span>
               </div>
             </div>
           </div>
         )}
-
-        {/* Legend */}
-        <div className="absolute bottom-4 left-4 pointer-events-none">
-          <div className="bg-white/90 backdrop-blur-sm border border-neutral-200 rounded-xl p-3 shadow-lg flex flex-wrap gap-4 text-xs">
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-primary-500" />
-              <span className="text-neutral-600">Route</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-primary-500" />
-              <span className="text-neutral-600">Start/End</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-amber-500" />
-              <span className="text-neutral-600">Hotel</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-info-500" />
-              <span className="text-neutral-600">Companions</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-danger-500" />
-              <span className="text-neutral-600">Hospital</span>
-            </div>
-            <div className="flex items-center gap-1.5">
-              <div className="w-3 h-3 rounded-full bg-info-500" />
-              <span className="text-neutral-600">Police</span>
-            </div>
-          </div>
-        </div>
       </div>
     </div>
   );

@@ -172,27 +172,6 @@ export default function TripWorkspace() {
     toast({ type: "success", title: "Expense added", message: `₹${amount} logged under ${category}` });
   };
 
-  const handleToggleSOS = async (active: boolean) => {
-    const res = await fetch("/api/safety/sos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ active }),
-    });
-    const data = await res.json();
-    setSafety(data.safety);
-    toast({ type: active ? "warning" : "success", title: active ? "SOS activated" : "SOS deactivated" });
-  };
-
-  const handleToggleLocationShare = async (shareLocation: boolean) => {
-    const res = await fetch("/api/safety/sos", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ shareLocation }),
-    });
-    const data = await res.json();
-    setSafety(data.safety);
-  };
-
   const handleMatchAction = async (companionId: string, action: "request" | "accept" | "reject") => {
     await fetch(`/api/companions/${companionId}/match`, {
       method: "POST",
@@ -332,9 +311,7 @@ export default function TripWorkspace() {
                   currentLocation={trip.currentLocation}
                   destination={trip.destination}
                   dayByDay={trip.dayByDay}
-                  safetyContacts={safety?.contacts || []}
                   companions={companionsData.companions}
-                  sosActive={safety?.isSOSActive || false}
                   hotel={trip.hotelOptions?.[0] || null}
                 />
               </div>
@@ -382,16 +359,9 @@ export default function TripWorkspace() {
           </div>
         )}
 
-        {activeTab === "safety" && safety && (
+        {activeTab === "safety" && (
           <div className="animate-in" role="tabpanel" aria-label="Safety">
-            <SafetySOSPanel
-              isSOSActive={safety.isSOSActive}
-              liveLocationShared={safety.liveLocationShared}
-              contacts={safety.contacts}
-              nearestSafeZone={safety.nearestSafeZone}
-              onToggleSOS={handleToggleSOS}
-              onToggleLocationShare={handleToggleLocationShare}
-            />
+            <SafetySOSPanel contacts={safety?.contacts || []} />
           </div>
         )}
 

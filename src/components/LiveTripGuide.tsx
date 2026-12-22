@@ -45,10 +45,7 @@ export default function LiveTripGuide({
             <div className="w-10 h-10 rounded-xl bg-primary-100 flex items-center justify-center">
               <Compass className="w-5.5 h-5.5 text-primary-600 animate-spin-slow" />
             </div>
-            <div>
-              <h4 className="font-display font-semibold text-neutral-900">Live Guide</h4>
-              <span className="badge badge-primary text-xs animate-pulse">GPS Active</span>
-            </div>
+            <h4 className="font-display font-semibold text-neutral-900">Live Guide</h4>
           </div>
           <div className="text-right">
             <p className="text-sm font-bold text-neutral-900">25°C</p>

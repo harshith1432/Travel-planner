@@ -14,42 +14,15 @@ async function ensureProfile(userId: string) {
   let profile = await prisma.safetyProfile.findUnique({ where: { userId } });
   if (!profile) {
     profile = await prisma.safetyProfile.create({
-      data: { userId, contactsJson: toJson(DEFAULT_CONTACTS), nearestSafeZone: "Nearest Metro Station (CCTV Guarded)" },
+      data: { userId, contactsJson: toJson(DEFAULT_CONTACTS) },
     });
   }
   return profile;
 }
 
-function serialize(profile: Awaited<ReturnType<typeof ensureProfile>>) {
-  return {
-    isSOSActive: profile.isSOSActive,
-    sosTriggerTime: profile.sosTriggerTime,
-    liveLocationShared: profile.liveLocationShared,
-    nearestSafeZone: profile.nearestSafeZone,
-    contacts: fromJson(profile.contactsJson, []),
-  };
-}
-
 router.get("/", async (req: AuthedRequest, res) => {
   const profile = await ensureProfile(req.userId!);
-  res.json({ safety: serialize(profile) });
-});
-
-router.post("/sos", async (req: AuthedRequest, res) => {
-  const { active, shareLocation } = req.body;
-  await ensureProfile(req.userId!);
-
-  const data: Record<string, unknown> = {};
-  if (active !== undefined) {
-    data.isSOSActive = active;
-    data.sosTriggerTime = active ? new Date() : null;
-  }
-  if (shareLocation !== undefined) {
-    data.liveLocationShared = shareLocation;
-  }
-
-  const updated = await prisma.safetyProfile.update({ where: { userId: req.userId! }, data });
-  res.json({ status: "success", safety: serialize(updated) });
+  res.json({ safety: { contacts: fromJson(profile.contactsJson, []) } });
 });
 
 export default router;
