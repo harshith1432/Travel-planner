@@ -1,6 +1,7 @@
 import type { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import { prisma } from "../db.js";
 import { JWT_SECRET } from "../env.js";
 
 export const SESSION_COOKIE = "ts_session";
@@ -32,24 +33,32 @@ function decryptToken(value: string): string {
 }
 
 /** Creates the encrypted session value to store in the session cookie. */
-export function createSessionCookie(userId: string): string {
-  return encryptToken(jwt.sign({ userId }, JWT_SECRET, { expiresIn: "30d" }));
+export function createSessionCookie(user: { id: string; sessionVersion: number }): string {
+  return encryptToken(jwt.sign({ userId: user.id, sessionVersion: user.sessionVersion }, JWT_SECRET, { expiresIn: "30d" }));
 }
 
-function readSession(cookie: string): string {
-  const payload = jwt.verify(decryptToken(cookie), JWT_SECRET) as { userId: string };
-  return payload.userId;
+function readSession(cookie: string): { userId: string; sessionVersion: number } | null {
+  try {
+    // Sessions from before versions existed count as version 0, so nobody is signed out by the update.
+    const { userId, sessionVersion = 0 } = jwt.verify(decryptToken(cookie), JWT_SECRET) as { userId: string; sessionVersion?: number };
+    return { userId, sessionVersion };
+  } catch {
+    return null;
+  }
 }
 
-export function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
+export async function requireAuth(req: AuthedRequest, res: Response, next: NextFunction) {
+  // Several routers share a prefix, so one request can come here more than once.
+  if (req.userId) return next();
   const cookie = req.cookies?.[SESSION_COOKIE];
   if (!cookie) {
     return res.status(401).json({ error: "Not authenticated." });
   }
-  try {
-    req.userId = readSession(cookie);
-    next();
-  } catch {
+  const session = readSession(cookie);
+  const user = session && (await prisma.user.findUnique({ where: { id: session.userId }, select: { sessionVersion: true } }));
+  if (!session || user?.sessionVersion !== session.sessionVersion) {
     return res.status(401).json({ error: "Session expired or invalid." });
   }
+  req.userId = session.userId;
+  next();
 }

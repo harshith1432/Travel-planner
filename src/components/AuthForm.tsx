@@ -3,8 +3,8 @@ import { useLocation, useNavigate } from "react-router-dom";
 import { useI18n } from "../i18n";
 import { Button } from "./ui";
 
-/** The frame around the sign-in and sign-up forms. Afterwards people go back to where they were heading. */
-export default function AuthForm({ title, action, onSubmit, children, below }: { title: string; action: string; onSubmit: () => Promise<void>; children: ReactNode; below: ReactNode }) {
+/** The frame around the sign-in and sign-up forms. Afterwards people go back to where they were heading, unless onDone says otherwise. */
+export default function AuthForm({ title, action, onSubmit, onDone, children, below }: { title: string; action: string; onSubmit: () => Promise<unknown>; onDone?: () => void; children: ReactNode; below: ReactNode }) {
   const { t } = useI18n();
   const navigate = useNavigate();
   const from = (useLocation().state as { from?: string } | null)?.from ?? "/dashboard";
@@ -17,7 +17,8 @@ export default function AuthForm({ title, action, onSubmit, children, below }: {
     setError("");
     try {
       await onSubmit();
-      navigate(from, { replace: true });
+      if (onDone) onDone();
+      else navigate(from, { replace: true });
     } catch (err) {
       setError((err as Error).message);
       setBusy(false);

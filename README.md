@@ -60,7 +60,7 @@ optional:
 | Setting | Without it |
 |---|---|
 | `GEMINI_API_KEY` | Fixed rules choose the places and read your sentence. All features still work. |
-| `SMTP_URL`, `MAIL_FROM`, `PUBLIC_URL` | Check-in emails are hidden. |
+| `SMTP_URL`, `MAIL_FROM`, `PUBLIC_URL` | Password reset and check-in emails are off. |
 | `SACHET_ENABLED` | Only weather warnings are shown, no official ones. |
 | `VITE_TILE_URL` | Map pictures come from the public OpenStreetMap server. |
 
@@ -137,9 +137,12 @@ You can also run both on one server with `npm run build` and `npm start`.
 The tables are updated with `prisma db push`, so a change to `prisma/schema.prisma` must only add
 things. Removing or renaming a column stops the deploy, because it would lose data.
 
-### Check-in emails
+### Emails
 
-Set `SMTP_URL`, `MAIL_FROM` and `PUBLIC_URL`. The server looks for late check-ins once a minute, but
+Password reset links and check-ins need `SMTP_URL`, `MAIL_FROM` and `PUBLIC_URL`. Without them the
+"Forgot your password?" page says that the site cannot send emails yet.
+
+For check-ins, the server looks for late ones once a minute, but
 **Render's free plan puts the server to sleep, and then no email is sent.** Use a paid plan, or let an
 outside scheduler call this every few minutes:
 
