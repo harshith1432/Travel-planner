@@ -10,7 +10,7 @@ import type { PublicTrip, Stop, Trip, TripDay } from "../lib/types";
 type AnyDay = TripDay | PublicTrip["days"][number];
 type AnyStop = AnyDay["activities"][number];
 
-const MEALS: Record<string, string> = { Breakfast: msg("Breakfast"), Lunch: msg("Lunch"), Dinner: msg("Dinner"), "Break and toilet stop": msg("Break and toilet stop"), Rest: msg("Rest") };
+export const MEALS: Record<string, string> = { Breakfast: msg("Breakfast"), Lunch: msg("Lunch"), Dinner: msg("Dinner"), "Break and toilet stop": msg("Break and toilet stop"), Rest: msg("Rest") };
 export const isPause = (stop: AnyStop) => ("isAutomatic" in stop ? stop.isAutomatic : stop.activity in MEALS);
 
 /** One day of a plan. The owner's screen, the shared page and the printed page all use it. */
