@@ -9,6 +9,7 @@ import AlertList from "./AlertList";
 import CalendarDialog from "./CalendarDialog";
 import { DayHeading, DayStops } from "./DayList";
 import Issues from "./Issues";
+import PrintPlan, { printPlan } from "./PrintPlan";
 import SettingsDialog from "./SettingsDialog";
 import StopActions from "./StopActions";
 import type { TripContext } from "./useTrip";
@@ -40,62 +41,64 @@ export default function PlanTab(context: TripContext) {
   const near = trip.place?.name ?? trip.destination;
   const undoName = trip.undoLabel && UNDO[trip.undoLabel];
   return (
-    <div className="space-y-5">
-      <div className="no-print flex flex-wrap gap-2">
-        {canEdit && (
-          <>
-            {trip.undoLabel && <Button busy={busy} onClick={() => change("/undo")}><Undo2 className="w-4 h-4" aria-hidden="true" />{undoName ? t("Undo: {change}", { change: t(undoName) }) : t("Undo")}</Button>}
-            {trip.alternativePlans.length > 1 && <Button onClick={() => setDialog("plans")}><Layers className="w-4 h-4" aria-hidden="true" />{t("Compare plans")}</Button>}
-            <Button onClick={() => setDialog("settings")}><Settings className="w-4 h-4" aria-hidden="true" />{t("Dates and settings")}</Button>
-          </>
-        )}
-        <Button onClick={() => window.print()}><Printer className="w-4 h-4" aria-hidden="true" />{t("Print")}</Button>
-        {trip.startDate && <Button onClick={() => setDialog("calendar")}><CalendarPlus className="w-4 h-4" aria-hidden="true" />{t("Add to calendar")}</Button>}
-      </div>
-      {!trip.startDate && <p className="card p-3 bg-warning-50">{t("Add your dates, so we can check closed days, holidays and weather.")}</p>}
-      {trip.planSource === "legacy" && <p className="card p-3 bg-warning-50">{t("This plan was made by an older version and may contain wrong places. Make new plans in “Dates and settings”.")}</p>}
-      <AlertList {...context} />
-
-      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] items-start">
-        <aside className="no-print space-y-4 lg:order-2 lg:sticky lg:top-24">
-          <Issues issues={trip.issues} />
-          <section className="space-y-2">
-            {trip.days.length > 1 && (
-              <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t("Day on the map")}>
-                {trip.days.map((d) => <button key={d.dayNumber} type="button" className={`chip ${d.dayNumber === mapDay ? "active" : ""}`} aria-pressed={d.dayNumber === mapDay} onClick={() => setMapDay(d.dayNumber)}>{t("Day {n}", { n: d.dayNumber })}</button>)}
-              </div>
-            )}
-            <Suspense fallback={<Loading />}><MapView day={trip.days.find((d) => d.dayNumber === mapDay) ?? trip.days[0]} /></Suspense>
-          </section>
-        </aside>
-
-        <div ref={list} className="space-y-12 min-w-0">
-          {trip.days.map((day) => {
-            const weather = trip.weather?.days.find((d) => d.date === day.date);
-            return (
-              <section key={day.dayNumber} data-day={day.dayNumber}>
-                <DayHeading day={day}>
-                  {canEdit && (
-                    <div className="no-print flex gap-2">
-                      <Button small busy={busy} onClick={() => change(`/days/${day.dayNumber}/improve`)}><Wand2 className="w-4 h-4" aria-hidden="true" />{t("Suggest other stops")}</Button>
-                      <Button small onClick={() => setAdding(day.dayNumber)}><Plus className="w-4 h-4" aria-hidden="true" />{t("Add")}</Button>
-                    </div>
-                  )}
-                </DayHeading>
-                {weather && <p className="text-sm text-neutral-600 -mt-3 mb-4">{t("Forecast: {min}–{max} °C, {rain} mm rain", { min: Math.round(weather.minC), max: Math.round(weather.maxC), rain: Math.round(weather.rainMm) })} ({trip.weather!.source}, {moment(trip.weather!.fetchedAt)})</p>}
-                <DayStops day={day} trip={trip} near={near} actions={canEdit ? (stop) => <StopActions stop={stop} day={day} trip={trip} change={change} busy={busy} /> : undefined} />
-              </section>
-            );
-          })}
+    <>
+      <div className="no-print space-y-5">
+        <div className="no-print flex flex-wrap gap-2">
+          {canEdit && (
+            <>
+              {trip.undoLabel && <Button busy={busy} onClick={() => change("/undo")}><Undo2 className="w-4 h-4" aria-hidden="true" />{undoName ? t("Undo: {change}", { change: t(undoName) }) : t("Undo")}</Button>}
+              {trip.alternativePlans.length > 1 && <Button onClick={() => setDialog("plans")}><Layers className="w-4 h-4" aria-hidden="true" />{t("Compare plans")}</Button>}
+              <Button onClick={() => setDialog("settings")}><Settings className="w-4 h-4" aria-hidden="true" />{t("Dates and settings")}</Button>
+            </>
+          )}
+          <Button onClick={printPlan}><Printer className="w-4 h-4" aria-hidden="true" />{t("Print")}</Button>
+          {trip.startDate && <Button onClick={() => setDialog("calendar")}><CalendarPlus className="w-4 h-4" aria-hidden="true" />{t("Add to calendar")}</Button>}
         </div>
-      </div>
-      <p className="hidden print-only">{t("Emergency: 112. Tourist helpline: 1363.")}</p>
+        {!trip.startDate && <p className="card p-3 bg-warning-50">{t("Add your dates, so we can check closed days, holidays and weather.")}</p>}
+        {trip.planSource === "legacy" && <p className="card p-3 bg-warning-50">{t("This plan was made by an older version and may contain wrong places. Make new plans in “Dates and settings”.")}</p>}
+        <AlertList {...context} />
 
-      {dialog === "settings" && <SettingsDialog {...context} onClose={() => setDialog(null)} />}
-      {dialog === "plans" && <PlansDialog {...context} onClose={() => setDialog(null)} />}
-      {dialog === "calendar" && <CalendarDialog trip={trip} onClose={() => setDialog(null)} />}
-      {adding !== null && <AddDialog {...context} dayNumber={adding} onClose={() => setAdding(null)} />}
-    </div>
+        <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] items-start">
+          <aside className="no-print space-y-4 lg:order-2 lg:sticky lg:top-24">
+            <Issues issues={trip.issues} />
+            <section className="space-y-2">
+              {trip.days.length > 1 && (
+                <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t("Day on the map")}>
+                  {trip.days.map((d) => <button key={d.dayNumber} type="button" className={`chip ${d.dayNumber === mapDay ? "active" : ""}`} aria-pressed={d.dayNumber === mapDay} onClick={() => setMapDay(d.dayNumber)}>{t("Day {n}", { n: d.dayNumber })}</button>)}
+                </div>
+              )}
+              <Suspense fallback={<Loading />}><MapView day={trip.days.find((d) => d.dayNumber === mapDay) ?? trip.days[0]} /></Suspense>
+            </section>
+          </aside>
+
+          <div ref={list} className="space-y-12 min-w-0">
+            {trip.days.map((day) => {
+              const weather = trip.weather?.days.find((d) => d.date === day.date);
+              return (
+                <section key={day.dayNumber} data-day={day.dayNumber}>
+                  <DayHeading day={day}>
+                    {canEdit && (
+                      <div className="no-print flex gap-2">
+                        <Button small busy={busy} onClick={() => change(`/days/${day.dayNumber}/improve`)}><Wand2 className="w-4 h-4" aria-hidden="true" />{t("Suggest other stops")}</Button>
+                        <Button small onClick={() => setAdding(day.dayNumber)}><Plus className="w-4 h-4" aria-hidden="true" />{t("Add")}</Button>
+                      </div>
+                    )}
+                  </DayHeading>
+                  {weather && <p className="text-sm text-neutral-600 -mt-3 mb-4">{t("Forecast: {min}–{max} °C, {rain} mm rain", { min: Math.round(weather.minC), max: Math.round(weather.maxC), rain: Math.round(weather.rainMm) })} ({trip.weather!.source}, {moment(trip.weather!.fetchedAt)})</p>}
+                  <DayStops day={day} trip={trip} near={near} actions={canEdit ? (stop) => <StopActions stop={stop} day={day} trip={trip} change={change} busy={busy} /> : undefined} />
+                </section>
+              );
+            })}
+          </div>
+        </div>
+
+        {dialog === "settings" && <SettingsDialog {...context} onClose={() => setDialog(null)} />}
+        {dialog === "plans" && <PlansDialog {...context} onClose={() => setDialog(null)} />}
+        {dialog === "calendar" && <CalendarDialog trip={trip} onClose={() => setDialog(null)} />}
+        {adding !== null && <AddDialog {...context} dayNumber={adding} onClose={() => setAdding(null)} />}
+      </div>
+      <PrintPlan trip={trip} />
+    </>
   );
 }
 

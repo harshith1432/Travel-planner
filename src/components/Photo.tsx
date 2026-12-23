@@ -3,7 +3,7 @@ import { MapPin } from "lucide-react";
 import { findDestination } from "../content/destinations";
 import { PHOTOS } from "../content/photos";
 
-const credit = (id: string) => `© ${PHOTOS[id].by}, ${PHOTOS[id].licence}`;
+export const credit = (id: string) => `© ${PHOTOS[id].by}, ${PHOTOS[id].licence}`;
 
 /** A quiet block in the brand colour, dark under white words, where we have no photo, or where it could not be loaded. */
 function NoPhoto({ className, dark }: { className: string; dark?: boolean }) {

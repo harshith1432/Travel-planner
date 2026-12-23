@@ -6,6 +6,7 @@ import { Button, Failure, Loading } from "../components/ui";
 import { useI18n } from "../i18n";
 import { api } from "../lib/api";
 import type { PublicTrip } from "../lib/types";
+import PrintPlan, { printPlan } from "../trip/PrintPlan";
 import { DayHeading, DayStops } from "../trip/DayList";
 
 export default function SharedTrip() {
@@ -22,18 +23,21 @@ export default function SharedTrip() {
   if (!trip) return <Loading />;
   const place = trip.place?.name ?? trip.destination;
   return (
-    <div className="max-w-3xl mx-auto space-y-10">
-      <CoverPhoto destination={place} eager className="no-print w-full h-56 sm:h-72 rounded-3xl" />
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-4xl font-semibold">{t("Trip to {place}", { place })}</h1>
-        <Button className="no-print" onClick={() => window.print()}><Printer className="w-4 h-4" aria-hidden="true" />{t("Print")}</Button>
+    <>
+      <div className="no-print max-w-3xl mx-auto space-y-10">
+        <CoverPhoto destination={place} eager className="w-full h-56 sm:h-72 rounded-3xl" />
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="font-display text-4xl font-semibold">{t("Trip to {place}", { place })}</h1>
+          <Button onClick={printPlan}><Printer className="w-4 h-4" aria-hidden="true" />{t("Print")}</Button>
+        </div>
+        {trip.days.map((day) => (
+          <section key={day.dayNumber}>
+            <DayHeading day={day} />
+            <DayStops day={day} near={place} />
+          </section>
+        ))}
       </div>
-      {trip.days.map((day) => (
-        <section key={day.dayNumber}>
-          <DayHeading day={day} />
-          <DayStops day={day} near={place} />
-        </section>
-      ))}
-    </div>
+      <PrintPlan shared={trip} />
+    </>
   );
 }

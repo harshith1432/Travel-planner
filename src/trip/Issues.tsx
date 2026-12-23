@@ -3,10 +3,16 @@ import { ISSUES } from "../content/messages";
 import { useI18n } from "../i18n";
 import type { Trip } from "../lib/types";
 
-export default function Issues({ issues }: { issues: Trip["issues"] }) {
+/** Says what the plan check found, in the language of the reader. */
+export function useIssueText() {
   const { t, rupees } = useI18n();
-  const text = ({ code, values, dayNumber }: Trip["issues"][number]) =>
+  return ({ code, values, dayNumber }: Trip["issues"][number]) =>
     `${dayNumber ? `${t("Day {n}", { n: dayNumber })}: ` : ""}${t(ISSUES[code], { ...values, ...(typeof values.amount === "number" ? { amount: rupees(values.amount) } : {}) })}`;
+}
+
+export default function Issues({ issues }: { issues: Trip["issues"] }) {
+  const { t } = useI18n();
+  const text = useIssueText();
   const problems = issues.filter((i) => i.level === "problem");
   const checks = issues.filter((i) => i.level === "check");
   return (

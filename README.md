@@ -20,7 +20,7 @@ that you can change, share, print and use without a signal.
 | **Warnings** | Weather for your outdoor stops, with an indoor swap where there is one. Nothing changes until you agree. |
 | **Guide** | Holidays, advice for five pilgrimage places, and Hindi phrase cards with sound. |
 | **Safety** | 112 and other helplines, your own contacts, a message with your location, and check-ins by email. |
-| **Trip pack** | Read-only link, print page, Google Calendar links, calendar file, and offline use on your phone. |
+| **Trip pack** | Read-only link, a printed plan with photos, costs and useful numbers, Google Calendar links, calendar file, and offline use on your phone. |
 | **Your data** | Download everything stored about you as a PDF, or delete your account. |
 
 The screens are in English and Hindi. Destinations and almost all places on our list have a photo.

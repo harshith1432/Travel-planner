@@ -36,7 +36,7 @@ export default function TripWorkspace() {
   const context = { trip, savedAt, busy, change, reload, canEdit: trip.role !== "viewer" && !savedAt };
   return (
     <>
-      <div className="relative rounded-3xl overflow-hidden mb-4 isolate bg-primary-900 print:bg-transparent">
+      <div className={`relative rounded-3xl overflow-hidden mb-4 isolate bg-primary-900 print:bg-transparent ${key === "plan" ? "no-print" : ""}`}>
         <CoverPhoto destination={trip.place?.name ?? trip.destination} eager className="no-print absolute inset-0 w-full h-full -z-20" />
         <div className="no-print shade absolute inset-0 -z-10" />
         <div className="on-photo print:text-black pt-28 sm:pt-40 p-5 sm:p-8 print:p-0">
@@ -48,7 +48,7 @@ export default function TripWorkspace() {
         </div>
       </div>
       {savedAt && (
-        <p className="card p-3 mb-4 bg-warning-50" role="status">
+        <p className="no-print card p-3 mb-4 bg-warning-50" role="status">
           {t("You are offline. This copy was saved on {time}. You can read it but not change it.", { time: moment(savedAt) })}
         </p>
       )}

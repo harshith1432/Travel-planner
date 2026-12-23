@@ -27,7 +27,7 @@ export default function Layout() {
     <div className="min-h-screen flex flex-col">
       <a href="#main-content" className="skip-link">{t("Skip to main content")}</a>
       <Header />
-      <main id="main-content" tabIndex={-1} className={`flex-1 outline-none ${isLanding ? "" : "container-page py-6 sm:py-8"}`}>
+      <main id="main-content" tabIndex={-1} className={`flex-1 outline-none ${isLanding ? "" : "container-page py-6 sm:py-8 print:p-0 print:max-w-none"}`}>
         <Outlet />
       </main>
       <footer className="no-print bg-primary-950 text-primary-100 text-sm">

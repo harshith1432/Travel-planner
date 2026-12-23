@@ -5,7 +5,7 @@ import { msg, useI18n } from "../i18n";
 import { mapSearch } from "../lib/links";
 import { Button, Section } from "./ui";
 
-const HELPLINES = [
+export const HELPLINES = [
   ["1363", msg("Tourist helpline, day and night, 12 languages")],
   ["181", msg("Women's helpline")],
   ["108", msg("Ambulance (most states)")],
