@@ -27,11 +27,13 @@ export default function PlanTab(context: TripContext) {
   const list = useRef<HTMLDivElement>(null);
   // Next to the list, the map follows the day that is being read.
   useEffect(() => {
-    const seen = new IntersectionObserver((entries) => {
-      const hit = entries.find((e) => e.isIntersecting);
-      if (hit) setMapDay(Number((hit.target as HTMLElement).dataset.day));
-    }, { rootMargin: "-35% 0px -60% 0px" });
-    list.current?.querySelectorAll("[data-day]").forEach((section) => seen.observe(section));
+    const sections = [...(list.current?.querySelectorAll<HTMLElement>("[data-day]") ?? [])];
+    // The day being read is the last one that starts in the top part of the window; above them all, it is the first.
+    const seen = new IntersectionObserver(() => {
+      const reading = sections.filter((section) => section.getBoundingClientRect().top < window.innerHeight * 0.4).at(-1) ?? sections[0];
+      if (reading) setMapDay(Number(reading.dataset.day));
+    }, { rootMargin: "0px 0px -60% 0px" });
+    sections.forEach((section) => seen.observe(section));
     return () => seen.disconnect();
   }, [trip.days.length]);
   const near = trip.place?.name ?? trip.destination;
