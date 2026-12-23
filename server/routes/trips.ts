@@ -1,12 +1,15 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { Type } from "@google/genai";
 import { prisma, toJson } from "../db.js";
 import { requireAuth, type AuthedRequest } from "../middleware/auth.js";
+import { API_RATE_LIMIT } from "../middleware/rateLimit.js";
 import { generateAllPlans, type PlanningInputs, type GeneratedPlan } from "../planning/index.js";
 import { materializeActivePlan, serializeTrip } from "../planning/persist.js";
 import { ai } from "../ai.js";
 
 const router = Router();
+router.use(rateLimit(API_RATE_LIMIT));
 router.use(requireAuth);
 
 function buildInputs(body: any): PlanningInputs {

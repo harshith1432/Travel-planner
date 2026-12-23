@@ -1,9 +1,12 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { prisma, toJson, fromJson } from "../db.js";
 import { requireAuth, type AuthedRequest } from "../middleware/auth.js";
+import { API_RATE_LIMIT } from "../middleware/rateLimit.js";
 import { ai } from "../ai.js";
 
 const router = Router();
+router.use(rateLimit(API_RATE_LIMIT));
 router.use(requireAuth);
 
 function defaultMatchPercentage(companionInterests: string[], userInterests: string[]): number {

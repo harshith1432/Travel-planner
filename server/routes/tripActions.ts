@@ -1,10 +1,13 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { prisma, fromJson, toJson } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
+import { API_RATE_LIMIT } from "../middleware/rateLimit.js";
 import { requireTripOwnership, type TripScopedRequest } from "../middleware/trip.js";
 import type { BudgetSuggestion, GeneratedPlan } from "../planning/types.js";
 
 const router = Router({ mergeParams: true });
+router.use(rateLimit(API_RATE_LIMIT));
 router.use("/trips/:tripId/alerts/:alertId/apply", requireAuth, requireTripOwnership);
 router.use("/trips/:tripId/budget/apply-savings", requireAuth, requireTripOwnership);
 router.use("/trips/:tripId/activities/import", requireAuth, requireTripOwnership);

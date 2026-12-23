@@ -1,9 +1,13 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import { prisma } from "../db.js";
-import { signSession, requireAuth, SESSION_COOKIE, type AuthedRequest } from "../middleware/auth.js";
+import { createSessionCookie, requireAuth, SESSION_COOKIE, type AuthedRequest } from "../middleware/auth.js";
+import { API_RATE_LIMIT, CREDENTIAL_RATE_LIMIT } from "../middleware/rateLimit.js";
 
 const router = Router();
+router.use(rateLimit(API_RATE_LIMIT));
+const credentialLimiter = rateLimit(CREDENTIAL_RATE_LIMIT);
 
 const COOKIE_OPTIONS = {
   httpOnly: true,
@@ -16,7 +20,7 @@ function publicUser(user: { id: string; email: string; name: string; verificatio
   return { id: user.id, email: user.email, name: user.name, verificationStatus: user.verificationStatus };
 }
 
-router.post("/signup", async (req, res) => {
+router.post("/signup", credentialLimiter, async (req, res) => {
   const { name, email, password } = req.body;
   if (!name || !email || !password) {
     return res.status(400).json({ error: "Name, email, and password are required." });
@@ -45,12 +49,12 @@ router.post("/signup", async (req, res) => {
     },
   });
 
-  const token = signSession(user.id);
-  res.cookie(SESSION_COOKIE, token, COOKIE_OPTIONS);
+  const sessionCookie = createSessionCookie(user.id);
+  res.cookie(SESSION_COOKIE, sessionCookie, COOKIE_OPTIONS);
   res.json({ status: "success", user: publicUser(user) });
 });
 
-router.post("/login", async (req, res) => {
+router.post("/login", credentialLimiter, async (req, res) => {
   const { email, password } = req.body;
   if (!email || !password) {
     return res.status(400).json({ error: "Email and password are required." });
@@ -67,8 +71,8 @@ router.post("/login", async (req, res) => {
     return res.status(401).json({ error: "Invalid email or password." });
   }
 
-  const token = signSession(user.id);
-  res.cookie(SESSION_COOKIE, token, COOKIE_OPTIONS);
+  const sessionCookie = createSessionCookie(user.id);
+  res.cookie(SESSION_COOKIE, sessionCookie, COOKIE_OPTIONS);
   res.json({ status: "success", user: publicUser(user) });
 });
 
