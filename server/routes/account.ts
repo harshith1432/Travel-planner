@@ -29,7 +29,7 @@ router.get("/export", async (req: AuthedRequest, res) => {
     prisma.checkIn.findMany({ where: { userId }, omit: { contactToken: true } }),
     prisma.placeFact.findMany({ where: { userId } }),
   ]);
-  const { passwordHash: _passwordHash, ...profile } = user;
+  const { passwordHash: _passwordHash, sessionVersion: _sessionVersion, ...profile } = user;
   res.attachment("travel-saathi-data.json").json({ exportedAt: new Date().toISOString(), profile, trips, memberships, checkIns, placeFacts });
 });
 
