@@ -31,6 +31,23 @@ self.addEventListener("fetch", (event) => {
     );
     return;
   }
+  // Photos are kept once they have been seen, so a saved trip still looks right without a connection.
+  if (url.pathname.startsWith("/photos/")) {
+    event.respondWith(
+      caches.match(request).then(
+        (saved) =>
+          saved ??
+          fetch(request).then((response) => {
+            if (response.ok) {
+              const copy = response.clone();
+              event.waitUntil(caches.open(CACHE).then((cache) => cache.put(request, copy)));
+            }
+            return response;
+          })
+      )
+    );
+    return;
+  }
   // Built files have a hash in their name, so a saved copy is always the right one.
   if (url.pathname.startsWith("/assets/")) event.respondWith(caches.match(request).then((saved) => saved ?? fetch(request)));
 });

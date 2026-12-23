@@ -1,12 +1,15 @@
 import { useState, type FormEvent } from "react";
-import { useNavigate } from "react-router-dom";
+import { Check as Tick } from "lucide-react";
+import { useNavigate, useSearchParams } from "react-router-dom";
 import { DEFAULT_COMFORT } from "../../server/planning/types";
 import type { ParsedRequest } from "../../server/planning/parse";
 import type { Feasibility } from "../../server/planning/feasibility";
 import { todayInIndia } from "../../shared/dates";
 import ComfortFields from "../components/ComfortFields";
+import { CoverPhoto } from "../components/Photo";
 import { useToaster } from "../components/Toaster";
 import { Button, Check, Chips, Field, Loading, NumberField, Section, Select } from "../components/ui";
+import { DESTINATIONS, findDestination } from "../content/destinations";
 import { INTERESTS, PACES, PROBLEMS, SUGGESTIONS, WAKE_TIMES } from "../content/messages";
 import { msg, useI18n } from "../i18n";
 import { api } from "../lib/api";
@@ -41,7 +44,9 @@ export default function TripCreate() {
   const { t, rupees } = useI18n();
   const { toast } = useToaster();
   const navigate = useNavigate();
-  const [form, setForm] = useState(EMPTY);
+  const [params] = useSearchParams();
+  const [form, setForm] = useState(() => ({ ...EMPTY, destination: params.get("to")?.slice(0, 80) ?? "" }));
+  const chosen = findDestination(form.destination);
   const [description, setDescription] = useState("");
   const [state, setState] = useState<"editing" | "reading" | "checking" | "planning">("editing");
   const [check, setCheck] = useState<Feasibility | null>(null);
@@ -115,60 +120,79 @@ export default function TripCreate() {
   if (state === "planning") return <Loading text={t("Making and checking your plans…")} />;
   const cannotPlan = check?.problems.some((p) => p.code === "UNKNOWN_DESTINATION");
   return (
-    <div className="max-w-3xl mx-auto space-y-5">
-      <h1 className="font-display text-2xl font-semibold">{t("Plan a new trip")}</h1>
+    <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_22rem] items-start">
+      <div className="space-y-5 min-w-0">
+        <h1 className="font-display text-4xl font-semibold">{t("Plan a new trip")}</h1>
 
-      <Section title={t("Say it in your own words")}>
-        <label className="label" htmlFor="description">{t("English, Hindi or Hinglish. This is optional.")}</label>
-        <textarea id="description" className="input" rows={2} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("3 din ka Goa trip, 2 log, budget 15 hazaar")} />
-        <Button className="mt-3" busy={state === "reading"} disabled={description.trim().length < 3} onClick={readDescription}>{t("Fill in the form")}</Button>
-      </Section>
-
-      <form onSubmit={submit} className="space-y-5">
-        <Section title={t("Your trip")}>
-          <div className="grid sm:grid-cols-2 gap-4">
-            <Field label={t("Starting from")} required maxLength={80} value={form.currentLocation} onChange={(e) => set({ currentLocation: e.target.value })} />
-            <Field label={t("Going to")} required maxLength={80} value={form.destination} onChange={(e) => set({ destination: e.target.value })} />
-            <Field label={t("First day")} hint={t("Leave empty if you have not decided.")} type="date" min={todayInIndia()} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
-            <NumberField label={t("Number of days")} required min={1} max={30} step={1} value={form.durationDays} onValue={(durationDays) => set({ durationDays })} />
-            <NumberField label={t("Number of people")} required min={1} max={30} step={1} value={form.travelersCount} onValue={(travelersCount) => set({ travelersCount })} />
-            <NumberField label={t("Budget for everyone together (₹)")} required min={500} max={10000000} step="any" value={form.budget} onValue={(budget) => set({ budget })} />
-          </div>
+        <Section title={t("Say it in your own words")}>
+          <label className="label" htmlFor="description">{t("English, Hindi or Hinglish. This is optional.")}</label>
+          <textarea id="description" className="input" rows={2} maxLength={1000} value={description} onChange={(e) => setDescription(e.target.value)} placeholder={t("3 din ka Goa trip, 2 log, budget 15 hazaar")} />
+          <Button className="mt-3" busy={state === "reading"} disabled={description.trim().length < 3} onClick={readDescription}>{t("Fill in the form")}</Button>
         </Section>
 
-        <details className="card p-4 sm:p-6 group">
-          <summary className="font-display font-semibold text-xl cursor-pointer">{t("More choices")}</summary>
-          <div className="space-y-5 mt-4">
-            <Chips label={t("What do you like?")} options={INTERESTS.map(([v, text]) => [v, t(text)] as const)} selected={form.interests} onToggle={(v) => set({ interests: form.interests.includes(v) ? form.interests.filter((i) => i !== v) : [...form.interests, v] })} />
-            <Field label={t("Places you must see")} hint={t("Separate them with commas.")} value={form.mustSee} onChange={(e) => set({ mustSee: e.target.value })} />
+        <form onSubmit={submit} className="space-y-5">
+          <Section title={t("Your trip")}>
+            <div className="flex gap-3 overflow-x-auto pb-3 mb-3 -mx-1 px-1" role="group" aria-label={t("Destinations with photos")}>
+              {DESTINATIONS.map((d) => (
+                <button key={d.key} type="button" aria-pressed={chosen?.key === d.key} onClick={() => set({ destination: d.name })} className="w-28 flex-shrink-0 text-sm leading-tight text-left">
+                  <CoverPhoto destination={d.name} className={`w-28 h-20 rounded-xl mb-1.5 ${chosen?.key === d.key ? "ring-3 ring-primary-600 ring-offset-1" : ""}`} />
+                  <span className={chosen?.key === d.key ? "font-semibold text-primary-700" : ""}>{d.name}</span>
+                </button>
+              ))}
+            </div>
             <div className="grid sm:grid-cols-2 gap-4">
-              <Field label={t("Arrival time on the first day")} type="time" value={form.arrivalTime} onChange={(e) => set({ arrivalTime: e.target.value })} />
-              <Field label={t("Departure time on the last day")} type="time" value={form.departureTime} onChange={(e) => set({ departureTime: e.target.value })} />
-              <Select label={t("Pace")} value={form.pace} onChange={(e) => set({ pace: e.target.value })} options={PACES.map(([v, text]) => [v, t(text)] as const)} />
-              <Select label={t("Start of the day")} value={form.wakeTimePreference} onChange={(e) => set({ wakeTimePreference: e.target.value })} options={WAKE_TIMES.map(([v, text]) => [v, t(text)] as const)} />
-              <Select label={t("Spending")} value={form.travelStyle} onChange={(e) => set({ travelStyle: e.target.value })} options={STYLES.map(([v, text]) => [v, t(text)] as const)} />
-              {!form.hasStay && <Select label={t("Stay")} value={form.hotelPreference} onChange={(e) => set({ hotelPreference: e.target.value })} options={HOTELS.map(([v, text]) => [v, t(text)] as const)} />}
+              <Field label={t("Starting from")} required maxLength={80} value={form.currentLocation} onChange={(e) => set({ currentLocation: e.target.value })} />
+              <Field label={t("Going to")} required maxLength={80} value={form.destination} onChange={(e) => set({ destination: e.target.value })} />
+              <Field label={t("First day")} hint={t("Leave empty if you have not decided.")} type="date" min={todayInIndia()} value={form.startDate} onChange={(e) => set({ startDate: e.target.value })} />
+              <NumberField label={t("Number of days")} required min={1} max={30} step={1} value={form.durationDays} onValue={(durationDays) => set({ durationDays })} />
+              <NumberField label={t("Number of people")} required min={1} max={30} step={1} value={form.travelersCount} onValue={(travelersCount) => set({ travelersCount })} />
+              <NumberField label={t("Budget for everyone together (₹)")} required min={500} max={10000000} step="any" value={form.budget} onValue={(budget) => set({ budget })} />
             </div>
-            <Check label={t("I already have a free place to stay")} checked={form.hasStay} onChange={(hasStay) => set({ hasStay })} />
-            <h3 className="font-semibold">{t("Comfort and food")}</h3>
-            <ComfortFields value={form.comfort} onChange={(comfort) => set({ comfort })} />
-          </div>
-        </details>
+          </Section>
 
-        {check && (
-          <div className="card p-4 sm:p-6 border-warning-500" role="alert">
-            <h2 className="font-display font-semibold text-xl mb-2">{check.possible && !cannotPlan ? t("Please look at this first") : t("This will not work as it is")}</h2>
-            <ul className="list-disc pl-5 space-y-1 mb-4">
-              {check.problems.map((p, i) => <li key={i}>{t(PROBLEMS[p.code], amounts(p.values))}</li>)}
-            </ul>
-            <div className="flex flex-wrap gap-2">
-              {check.suggestions.map((s) => <Button key={s.code} onClick={() => accept(s)}>{t(SUGGESTIONS[s.code], amounts(s.values))}</Button>)}
-              {!cannotPlan && <Button kind="ghost" onClick={() => plan()}>{t("Make a plan anyway")}</Button>}
+          <details className="card p-4 sm:p-6 group">
+            <summary className="font-display font-semibold text-xl cursor-pointer">{t("More choices")}</summary>
+            <div className="space-y-5 mt-4">
+              <Chips label={t("What do you like?")} options={INTERESTS.map(([v, text]) => [v, t(text)] as const)} selected={form.interests} onToggle={(v) => set({ interests: form.interests.includes(v) ? form.interests.filter((i) => i !== v) : [...form.interests, v] })} />
+              <Field label={t("Places you must see")} hint={t("Separate them with commas.")} value={form.mustSee} onChange={(e) => set({ mustSee: e.target.value })} />
+              <div className="grid sm:grid-cols-2 gap-4">
+                <Field label={t("Arrival time on the first day")} type="time" value={form.arrivalTime} onChange={(e) => set({ arrivalTime: e.target.value })} />
+                <Field label={t("Departure time on the last day")} type="time" value={form.departureTime} onChange={(e) => set({ departureTime: e.target.value })} />
+                <Select label={t("Pace")} value={form.pace} onChange={(e) => set({ pace: e.target.value })} options={PACES.map(([v, text]) => [v, t(text)] as const)} />
+                <Select label={t("Start of the day")} value={form.wakeTimePreference} onChange={(e) => set({ wakeTimePreference: e.target.value })} options={WAKE_TIMES.map(([v, text]) => [v, t(text)] as const)} />
+                <Select label={t("Spending")} value={form.travelStyle} onChange={(e) => set({ travelStyle: e.target.value })} options={STYLES.map(([v, text]) => [v, t(text)] as const)} />
+                {!form.hasStay && <Select label={t("Stay")} value={form.hotelPreference} onChange={(e) => set({ hotelPreference: e.target.value })} options={HOTELS.map(([v, text]) => [v, t(text)] as const)} />}
+              </div>
+              <Check label={t("I already have a free place to stay")} checked={form.hasStay} onChange={(hasStay) => set({ hasStay })} />
+              <h3 className="font-semibold">{t("Comfort and food")}</h3>
+              <ComfortFields value={form.comfort} onChange={(comfort) => set({ comfort })} />
             </div>
-          </div>
-        )}
-        <Button type="submit" kind="primary" className="btn-lg w-full" busy={state === "checking"}>{t("Make my plan")}</Button>
-      </form>
+          </details>
+
+          {check && (
+            <div className="card p-4 sm:p-6 border-warning-500" role="alert">
+              <h2 className="font-display font-semibold text-xl mb-2">{check.possible && !cannotPlan ? t("Please look at this first") : t("This will not work as it is")}</h2>
+              <ul className="list-disc pl-5 space-y-1 mb-4">
+                {check.problems.map((p, i) => <li key={i}>{t(PROBLEMS[p.code], amounts(p.values))}</li>)}
+              </ul>
+              <div className="flex flex-wrap gap-2">
+                {check.suggestions.map((s) => <Button key={s.code} onClick={() => accept(s)}>{t(SUGGESTIONS[s.code], amounts(s.values))}</Button>)}
+                {!cannotPlan && <Button kind="ghost" onClick={() => plan()}>{t("Make a plan anyway")}</Button>}
+              </div>
+            </div>
+          )}
+          <Button type="submit" kind="primary" className="btn-lg w-full" busy={state === "checking"}>{t("Make my plan")}</Button>
+        </form>
+      </div>
+      <aside className="hidden lg:block card overflow-hidden sticky top-20">
+        <CoverPhoto destination={form.destination || "Jaipur"} className="w-full h-56" />
+        <div className="p-6">
+          <h2 className="font-display font-semibold text-2xl mb-3">{chosen?.name ?? t("What you get")}</h2>
+          <ul className="space-y-3">
+            {[t("A plan for each day, with times and photos"), t("A cost range for the whole group"), t("Five plans to compare, and you can change every stop")].map((text) => <li key={text} className="flex gap-3"><Tick className="w-5 h-5 mt-0.5 text-primary-600 flex-shrink-0" aria-hidden="true" />{text}</li>)}
+          </ul>
+        </div>
+      </aside>
     </div>
   );
 }

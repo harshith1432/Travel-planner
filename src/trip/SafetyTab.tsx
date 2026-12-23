@@ -62,7 +62,7 @@ export default function SafetyTab() {
   };
 
   return (
-    <div className="space-y-5">
+    <div className="panels">
       <Emergency contacts={contacts} />
       <Section title={t("My people")}>
         {error && <p className="mb-3" role="alert">{t(error)}</p>}

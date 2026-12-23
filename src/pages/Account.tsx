@@ -36,7 +36,7 @@ export default function Account() {
   };
   return (
     <div className="max-w-2xl mx-auto space-y-5">
-      <h1 className="font-display text-2xl font-semibold">{t("Account")}</h1>
+      <h1 className="font-display text-4xl font-semibold">{t("Account")}</h1>
       <Section title={t("About you")} action={<Button busy={busy} onClick={() => attempt(logout)}>{t("Sign out")}</Button>}>
         <p className="text-neutral-600 mb-4">{user!.email}</p>
         <form className="grid sm:grid-cols-2 gap-4 items-end" onSubmit={(e) => { e.preventDefault(); void attempt(() => updateUser({ name }), t("Saved")); }}>

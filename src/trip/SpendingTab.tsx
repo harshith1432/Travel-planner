@@ -105,7 +105,7 @@ export default function SpendingTab({ trip }: TripContext) {
   const byCategory = [...money.expenses.reduce((map, e) => map.set(e.category, (map.get(e.category) ?? 0) + e.amount), new Map<string, number>())].sort((a, b) => b[1] - a[1]);
   const isGroup = money.members.length > 1;
   return (
-    <div className="space-y-5">
+    <div className="panels">
       {savedAt && <p className="card p-3 bg-warning-50" role="status">{t("You are offline. This was saved on {time}. You can still add expenses.", { time: moment(savedAt) })}</p>}
       <Section title={t("Spent so far")} action={canEdit && <Button kind="primary" onClick={() => setEditing("new")}>{t("Add an expense")}</Button>}>
         <p className="font-display text-2xl font-semibold">{rupees(total)}</p>

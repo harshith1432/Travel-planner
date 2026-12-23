@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useState } from "react";
+import { lazy, Suspense, useEffect, useRef, useState } from "react";
 import { CalendarPlus, Layers, Plus, Printer, Settings, Undo2, Wand2 } from "lucide-react";
+import { PlacePhoto } from "../components/Photo";
 import { Button, Loading, Modal, NumberField, Field } from "../components/ui";
 import { PLANS, UNDO } from "../content/messages";
 import { useI18n } from "../i18n";
@@ -23,6 +24,16 @@ export default function PlanTab(context: TripContext) {
   const [dialog, setDialog] = useState<"settings" | "plans" | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const [mapDay, setMapDay] = useState(1);
+  const list = useRef<HTMLDivElement>(null);
+  // Next to the list, the map follows the day that is being read.
+  useEffect(() => {
+    const seen = new IntersectionObserver((entries) => {
+      const hit = entries.find((e) => e.isIntersecting);
+      if (hit) setMapDay(Number((hit.target as HTMLElement).dataset.day));
+    }, { rootMargin: "-35% 0px -60% 0px" });
+    list.current?.querySelectorAll("[data-day]").forEach((section) => seen.observe(section));
+    return () => seen.disconnect();
+  }, [trip.days.length]);
   const near = trip.place?.name ?? trip.destination;
   const undoName = trip.undoLabel && UNDO[trip.undoLabel];
   return (
@@ -41,34 +52,40 @@ export default function PlanTab(context: TripContext) {
       {!trip.startDate && <p className="card p-3 bg-warning-50">{t("Add your dates, so we can check closed days, holidays and weather.")}</p>}
       {trip.planSource === "legacy" && <p className="card p-3 bg-warning-50">{t("This plan was made by an older version and may contain wrong places. Make new plans in “Dates and settings”.")}</p>}
       <AlertList {...context} />
-      <div className="no-print"><Issues issues={trip.issues} /></div>
 
-      <section className="no-print space-y-2">
-        {trip.days.length > 1 && (
-          <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t("Day on the map")}>
-            {trip.days.map((d) => <button key={d.dayNumber} type="button" className={`chip ${d.dayNumber === mapDay ? "active" : ""}`} aria-pressed={d.dayNumber === mapDay} onClick={() => setMapDay(d.dayNumber)}>{t("Day {n}", { n: d.dayNumber })}</button>)}
-          </div>
-        )}
-        <Suspense fallback={<Loading />}><MapView day={trip.days.find((d) => d.dayNumber === mapDay) ?? trip.days[0]} /></Suspense>
-      </section>
-
-      {trip.days.map((day) => {
-        const weather = trip.weather?.days.find((d) => d.date === day.date);
-        return (
-          <section key={day.dayNumber}>
-            <DayHeading day={day}>
-              {canEdit && (
-                <div className="no-print flex gap-2">
-                  <Button small busy={busy} onClick={() => change(`/days/${day.dayNumber}/improve`)}><Wand2 className="w-4 h-4" aria-hidden="true" />{t("Suggest other stops")}</Button>
-                  <Button small onClick={() => setAdding(day.dayNumber)}><Plus className="w-4 h-4" aria-hidden="true" />{t("Add")}</Button>
-                </div>
-              )}
-            </DayHeading>
-            {weather && <p className="text-sm text-neutral-600 -mt-2 mb-2">{t("Forecast: {min}–{max} °C, {rain} mm rain", { min: Math.round(weather.minC), max: Math.round(weather.maxC), rain: Math.round(weather.rainMm) })} ({trip.weather!.source}, {moment(trip.weather!.fetchedAt)})</p>}
-            <DayStops day={day} trip={trip} near={near} actions={canEdit ? (stop) => <StopActions stop={stop} day={day} trip={trip} change={change} busy={busy} /> : undefined} />
+      <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] items-start">
+        <aside className="no-print space-y-4 lg:order-2 lg:sticky lg:top-20">
+          <Issues issues={trip.issues} />
+          <section className="space-y-2">
+            {trip.days.length > 1 && (
+              <div className="flex gap-2 overflow-x-auto" role="group" aria-label={t("Day on the map")}>
+                {trip.days.map((d) => <button key={d.dayNumber} type="button" className={`chip ${d.dayNumber === mapDay ? "active" : ""}`} aria-pressed={d.dayNumber === mapDay} onClick={() => setMapDay(d.dayNumber)}>{t("Day {n}", { n: d.dayNumber })}</button>)}
+              </div>
+            )}
+            <Suspense fallback={<Loading />}><MapView day={trip.days.find((d) => d.dayNumber === mapDay) ?? trip.days[0]} /></Suspense>
           </section>
-        );
-      })}
+        </aside>
+
+        <div ref={list} className="space-y-12 min-w-0">
+          {trip.days.map((day) => {
+            const weather = trip.weather?.days.find((d) => d.date === day.date);
+            return (
+              <section key={day.dayNumber} data-day={day.dayNumber}>
+                <DayHeading day={day}>
+                  {canEdit && (
+                    <div className="no-print flex gap-2">
+                      <Button small busy={busy} onClick={() => change(`/days/${day.dayNumber}/improve`)}><Wand2 className="w-4 h-4" aria-hidden="true" />{t("Suggest other stops")}</Button>
+                      <Button small onClick={() => setAdding(day.dayNumber)}><Plus className="w-4 h-4" aria-hidden="true" />{t("Add")}</Button>
+                    </div>
+                  )}
+                </DayHeading>
+                {weather && <p className="text-sm text-neutral-600 -mt-3 mb-4">{t("Forecast: {min}–{max} °C, {rain} mm rain", { min: Math.round(weather.minC), max: Math.round(weather.maxC), rain: Math.round(weather.rainMm) })} ({trip.weather!.source}, {moment(trip.weather!.fetchedAt)})</p>}
+                <DayStops day={day} trip={trip} near={near} actions={canEdit ? (stop) => <StopActions stop={stop} day={day} trip={trip} change={change} busy={busy} /> : undefined} />
+              </section>
+            );
+          })}
+        </div>
+      </div>
       <p className="hidden print-only">{t("Emergency: 112. Tourist helpline: 1363.")}</p>
 
       {dialog === "settings" && <SettingsDialog {...context} onClose={() => setDialog(null)} />}
@@ -86,6 +103,7 @@ function PlansDialog({ trip, change, busy, onClose }: TripContext & { onClose: (
       <ul className="space-y-3">
         {trip.alternativePlans.map((plan) => (
           <li key={plan.planType} className={`border rounded-xl p-3 ${plan.planType === trip.planType ? "border-primary-600" : "border-neutral-200"}`}>
+            <div className="grid grid-cols-3 gap-1 mb-3 rounded-lg overflow-hidden">{plan.days.flatMap((d) => d.places).slice(0, 3).map((p) => <PlacePhoto key={p.placeId} id={p.placeId} className="w-full h-20" />)}</div>
             <h3 className="font-semibold">{t(PLANS[plan.planType].name)}</h3>
             <p className="text-sm text-neutral-600">{t(PLANS[plan.planType].about)}</p>
             <p className="text-sm">{t("{n} sights", { n: plan.attractionsCount })} · {t("about {amount}", { amount: rupees(plan.estimatedTotalCost) })} · {t("{n} km on foot", { n: plan.walkingDistanceKm })}{plan.issueCount > 0 && ` · ${t("{n} problems to fix", { n: plan.issueCount })}`}</p>
@@ -119,7 +137,8 @@ function AddDialog({ trip, change, busy, dayNumber, onClose }: TripContext & { d
         <ul className="divide-y divide-neutral-100 max-h-60 overflow-y-auto">
           {places.map((p) => (
             <li key={p.id} className="flex items-center justify-between gap-3 py-2">
-              <span>{p.name}<span className="block text-sm text-neutral-500">{p.fee === null ? t("Ticket price not known") : p.fee ? rupees(p.fee) : t("Free entry")}{p.openingHours ? ` · ${p.openingHours}` : ""}</span></span>
+              <PlacePhoto id={p.id} className="w-16 h-12 rounded-lg flex-shrink-0" />
+              <span className="flex-1 min-w-0">{p.name}<span className="block text-sm text-neutral-500">{p.fee === null ? t("Ticket price not known") : p.fee ? rupees(p.fee) : t("Free entry")}{p.openingHours ? ` · ${p.openingHours}` : ""}</span></span>
               <Button small busy={busy} onClick={() => add({ placeId: p.id })}>{t("Add")}</Button>
             </li>
           ))}

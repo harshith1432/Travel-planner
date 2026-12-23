@@ -39,14 +39,14 @@ export default function MapView({ day }: { day: TripDay | PublicTrip["days"][num
       const icon = L.divIcon({ className: "", html: `<span class="map-pin">${number}</span>`, iconSize: [30, 30], iconAnchor: [15, 15] });
       L.marker(at, { icon, title: name, alt: `${number}. ${name}` }).bindPopup(label).addTo(layer.current);
     }
-    if (points.length > 1) L.polyline(points, { color: "#0c907e", dashArray: "6 6" }).addTo(layer.current);
+    if (points.length > 1) L.polyline(points, { color: "#0b7467", dashArray: "6 6" }).addTo(layer.current);
     if (points.length) map.current.fitBounds(L.latLngBounds(points).pad(0.2), { maxZoom: 15, animate: false });
     else map.current.setView([22.5, 79], 4);
   }, [day]);
 
   return (
     <div className="no-print">
-      <div ref={box} role="region" className="h-72 rounded-xl overflow-hidden border border-neutral-200 isolate" aria-label={t("Map of day {n}", { n: day.dayNumber })} />
+      <div ref={box} role="region" className="h-64 lg:h-96 rounded-2xl overflow-hidden border border-neutral-200 isolate" aria-label={t("Map of day {n}", { n: day.dayNumber })} />
       <p className="text-sm text-neutral-500 mt-1">{t("Lines show the order of stops, not the road.")}</p>
     </div>
   );

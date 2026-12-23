@@ -1,5 +1,6 @@
-import { Compass } from "lucide-react";
-import { Link, NavLink, Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { CircleHelp, Compass, Map, UserRound } from "lucide-react";
+import { Link, NavLink, Outlet, useLocation } from "react-router-dom";
 import { useAuth } from "../context/AuthContext";
 import { useI18n } from "../i18n";
 import { useToaster } from "./Toaster";
@@ -8,7 +9,17 @@ export default function Layout() {
   const { t, language, setLanguage } = useI18n();
   const { user, updateUser } = useAuth();
   const { toast } = useToaster();
-  const link = ({ isActive }: { isActive: boolean }) => `px-2 py-2 rounded-lg hover:bg-neutral-100 ${isActive ? "text-primary-700 font-semibold" : "text-neutral-600"}`;
+  const { pathname } = useLocation();
+  const isLanding = pathname === "/";
+  useEffect(() => window.scrollTo({ top: 0, behavior: "instant" }), [pathname]);
+  const link = ({ isActive }: { isActive: boolean }) => `flex items-center min-h-11 px-2.5 sm:px-3 rounded-lg hover:bg-neutral-50 ${isActive ? "text-primary-700 font-semibold" : "text-neutral-600"}`;
+  // On a phone the words make room for icons, so the menu stays on one line.
+  const item = (Icon: typeof Map, text: string) => (
+    <>
+      <Icon className="w-5 h-5 sm:hidden" aria-hidden="true" />
+      <span className="sr-only sm:not-sr-only">{text}</span>
+    </>
+  );
 
   const switchLanguage = () => {
     const next = language === "en" ? "hi" : "en";
@@ -19,36 +30,34 @@ export default function Layout() {
   return (
     <div className="min-h-screen flex flex-col">
       <a href="#main-content" className="skip-link">{t("Skip to main content")}</a>
-      <header className="no-print bg-surface border-b border-neutral-200">
-        <div className="container-page flex flex-wrap items-center justify-between gap-x-4 py-2">
-          <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2 font-display font-semibold text-lg py-2">
-            <Compass className="w-6 h-6 text-primary-600" aria-hidden="true" />
+      <header className="no-print sticky top-0 z-40 bg-surface border-b border-neutral-100">
+        <div className="container-page flex items-center justify-between gap-x-3 h-16">
+          <Link to={user ? "/dashboard" : "/"} className="flex items-center gap-2 font-display font-semibold text-xl text-neutral-900 whitespace-nowrap">
+            <Compass className="w-7 h-7 text-primary-600" aria-hidden="true" />
             Travel Saathi
           </Link>
-          <nav aria-label={t("Main menu")} className="flex items-center gap-1 text-sm">
-            {user ? (
-              <>
-                <NavLink to="/dashboard" className={link}>{t("My trips")}</NavLink>
-                <NavLink to="/account" className={link}>{t("Account")}</NavLink>
-              </>
-            ) : (
-              <NavLink to="/login" className={link}>{t("Sign in")}</NavLink>
-            )}
-            <NavLink to="/help" className={link}>{t("Help")}</NavLink>
-            <button type="button" onClick={switchLanguage} className="px-2 py-2 rounded-lg hover:bg-neutral-100 text-primary-700 font-semibold" lang={language === "en" ? "hi" : "en"}>
+          <nav aria-label={t("Main menu")} className="flex items-center text-sm">
+            {user && <NavLink to="/dashboard" className={link}>{item(Map, t("My trips"))}</NavLink>}
+            <NavLink to="/help" className={link}>{item(CircleHelp, t("Help"))}</NavLink>
+            <button type="button" onClick={switchLanguage} className="min-h-11 px-2.5 sm:px-3 rounded-lg hover:bg-neutral-50 text-neutral-600" lang={language === "en" ? "hi" : "en"}>
               {language === "en" ? "हिन्दी" : "English"}
             </button>
+            {user ? <NavLink to="/account" className={link}>{item(UserRound, t("Account"))}</NavLink> : <Link to="/login" className="btn btn-primary btn-sm min-h-10 ml-1">{t("Sign in")}</Link>}
           </nav>
         </div>
       </header>
-      <main id="main-content" tabIndex={-1} className="container-page py-6 flex-1 outline-none">
+      <main id="main-content" tabIndex={-1} className={`flex-1 outline-none ${isLanding ? "" : "container-page py-6 sm:py-8"}`}>
         <Outlet />
       </main>
-      <footer className="no-print border-t border-neutral-200 text-sm text-neutral-500">
-        <div className="container-page py-4 flex flex-wrap gap-x-6 gap-y-2">
-          <span>Travel Saathi</span>
-          <Link to="/privacy" className="underline">{t("Privacy")}</Link>
-          <Link to="/help" className="underline">{t("Emergency numbers and phrases")}</Link>
+      <footer className="no-print bg-primary-950 text-primary-100 text-sm">
+        <div className="container-page py-10 flex flex-wrap items-start justify-between gap-8">
+          <div className="max-w-sm">
+            <p className="font-display font-semibold text-lg text-white mb-1">Travel Saathi</p>
+            <p>{t("Plan a trip in India that fits your days and your budget")}</p>
+          </div>
+          <ul className="sm:flex gap-x-8">
+            {[["/help", t("Emergency numbers and phrases")], ["/privacy", t("Privacy")], ["/photo-credits", t("Photo credits")]].map(([to, text]) => <li key={to}><Link to={to} className="inline-block py-2 underline underline-offset-4 hover:text-white">{text}</Link></li>)}
+          </ul>
         </div>
       </footer>
     </div>

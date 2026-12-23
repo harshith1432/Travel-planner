@@ -25,7 +25,7 @@ export default function GuideTab({ trip }: TripContext) {
     </>
   );
   return (
-    <div className="space-y-5">
+    <div className="panels">
       <Section title={t("How busy will it be?")}>
         {!start ? <p>{t("Add your dates to see holidays.")}</p> : near.length ? (
           <ul className="list-disc pl-5">{near.map(([day, name]) => <li key={day}>{date(day)}: {t(HOLIDAY_NAMES[name])}</li>)}</ul>

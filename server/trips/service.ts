@@ -537,8 +537,8 @@ export function publicView(trip: SerializedTrip) {
     planName: trip.planName,
     days: trip.days.map((day) => ({
       ...day,
-      activities: day.activities.map(({ id, startMinutes, durationMinutes, activity, location, type, openingHours, lat, lon, transportFromPrevious, place }) => ({
-        id, startMinutes, durationMinutes, activity, location, type, openingHours, lat, lon,
+      activities: day.activities.map(({ id, placeId, startMinutes, durationMinutes, activity, location, type, openingHours, lat, lon, transportFromPrevious, place }) => ({
+        id, placeId, startMinutes, durationMinutes, activity, location, type, openingHours, lat, lon,
         transportFromPrevious: transportFromPrevious && { mode: transportFromPrevious.mode, distanceKm: transportFromPrevious.distanceKm, estMinutes: transportFromPrevious.estMinutes },
         place: place && { source: place.source, sourceUrl: place.sourceUrl, checkedAt: place.checkedAt, hoursStatus: place.hoursStatus },
       })),

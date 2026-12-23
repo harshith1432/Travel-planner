@@ -7,8 +7,8 @@
 
 @theme {
   /* ─── Typography ─── */
-  --font-display: "Space Grotesk Variable", ui-sans-serif, system-ui, sans-serif;
-  --font-ui: "DM Sans Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Anek Latin Variable", "Anek Devanagari Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-ui: "DM Sans Variable", "Anek Devanagari Variable", ui-sans-serif, system-ui, sans-serif;
   --font-mono: "JetBrains Mono", ui-monospace, monospace;
 
   --text-xs: 0.8125rem;
@@ -58,33 +58,37 @@
   --shadow-focus: 0 0 0 3px rgb(14 165 145 / 0.25);
 
   /* ─── Color Palette ─── */
-  /* Primary — Ocean Teal (trust, calm, travel/water association) */
-  --color-primary-25: #f0fdfc;
-  --color-primary-50: #e6fbf8;
-  --color-primary-100: #ccf5f0;
-  --color-primary-200: #99ebe1;
-  --color-primary-300: #5cdcc9;
-  --color-primary-400: #2dc9b3;
-  --color-primary-500: #0fb39d;
-  --color-primary-600: #0c907e;
-  --color-primary-700: #0a6e61;
-  --color-primary-800: #084f46;
-  --color-primary-900: #063831;
-  --color-primary-950: #031f1a;
+  /* Primary — deep peacock green */
+  --color-primary-25: #f3faf8;
+  --color-primary-50: #e6f4f1;
+  --color-primary-100: #cbe8e2;
+  --color-primary-200: #9bd2c8;
+  --color-primary-300: #5fb5a8;
+  --color-primary-400: #2c9687;
+  --color-primary-500: #12877a;
+  --color-primary-600: #0b7467;
+  --color-primary-700: #095c52;
+  --color-primary-800: #084840;
+  --color-primary-900: #06352f;
+  --color-primary-950: #03211d;
 
-  /* Neutral — Warm Slate (sophisticated, readable) */
-  --color-neutral-25: #fafafa;
-  --color-neutral-50: #f5f5f4;
-  --color-neutral-100: #e7e5e4;
-  --color-neutral-200: #d6d3d1;
-  --color-neutral-300: #a8a29e;
-  --color-neutral-400: #78716c;
-  --color-neutral-500: #57534e;
-  --color-neutral-600: #44403c;
-  --color-neutral-700: #292524;
-  --color-neutral-800: #1c1917;
-  --color-neutral-900: #0c0a09;
-  --color-neutral-950: #030202;
+  --color-accent-100: #fdf0d2;
+  --color-accent-400: #f6b73c;
+  --color-accent-700: #8a5200;
+
+  /* Neutral, with a little of the green in it */
+  --color-neutral-25: #fbfcfb;
+  --color-neutral-50: #f5f7f6;
+  --color-neutral-100: #e9edeb;
+  --color-neutral-200: #dbe1de;
+  --color-neutral-300: #b3bdb9;
+  --color-neutral-400: #74807b;
+  --color-neutral-500: #56625d;
+  --color-neutral-600: #3f4a46;
+  --color-neutral-700: #29322f;
+  --color-neutral-800: #1a211f;
+  --color-neutral-900: #0e1413;
+  --color-neutral-950: #050807;
 
   /* Surface — Clean white with subtle warmth */
   --color-surface: #ffffff;
@@ -98,10 +102,10 @@
   --color-success-600: #15803d;
   --color-warning-50: #fffbeb;
   --color-warning-500: #f59e0b;
-  --color-warning-600: #d97706;
+  --color-warning-600: #a85a00;
   --color-danger-50: #fef2f2;
-  --color-danger-500: #ef4444;
-  --color-danger-600: #dc2626;
+  --color-danger-500: #d92d2d;
+  --color-danger-600: #b91c1c;
   --color-info-50: #eff6ff;
   --color-info-500: #3b82f6;
   --color-info-600: #2563eb;
@@ -135,8 +139,13 @@
   --header-height: 64px;
   --header-height-sm: 56px;
   --sidebar-width: 280px;
-  --content-max: 80rem;
+  --content-max: 78rem;
   --container-padding: 1rem;
+}
+@media (min-width: 48rem) {
+  :root {
+    --container-padding: 2rem;
+  }
 }
 
 /* ==========================================================================
@@ -158,7 +167,7 @@ body {
   font-size: var(--text-base);
   line-height: 1.6;
   background-color: var(--color-neutral-50);
-  color: var(--color-neutral-800);
+  color: var(--color-neutral-700);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   text-rendering: optimizeLegibility;
@@ -259,6 +268,19 @@ body {
     text-wrap: balance;
   }
 
+  h1.font-display, h2.font-display, h3.font-display {
+    color: var(--color-neutral-900);
+    line-height: 1.15;
+  }
+
+  /* White words on a photo stay readable whatever the photo shows. */
+  .shade {
+    background: linear-gradient(to top, rgb(3 33 29 / 0.9), rgb(3 33 29 / 0.6) 35%, rgb(3 33 29 / 0) 80%);
+  }
+  .on-photo, h1.on-photo, h2.on-photo, h3.on-photo {
+    color: white;
+  }
+
   /* Fluid Typography */
   .text-fluid-sm {
     font-size: clamp(0.8125rem, 0.78rem + 0.16vw, 0.875rem);
@@ -292,13 +314,30 @@ body {
     background: var(--color-surface);
     border: 1px solid var(--color-neutral-200);
     border-radius: var(--radius-2xl);
-    box-shadow: var(--shadow-sm);
-    transition: box-shadow var(--duration-normal) var(--ease-out),
-                border-color var(--duration-normal) var(--ease-out);
   }
-  .card:hover {
-    box-shadow: var(--shadow-md);
-    border-color: var(--color-neutral-300);
+  /* The parts of a trip tab: one below the other, and in two columns where there is room. */
+  .panels > * {
+    break-inside: avoid;
+    margin-bottom: var(--space-5);
+  }
+  @media (min-width: 64rem) {
+    .panels {
+      columns: 2;
+      column-gap: var(--space-6);
+    }
+  }
+  /* Only for cards that can be pressed, so that nothing else moves under the pointer. */
+  .card-link {
+    transition: box-shadow var(--duration-normal) var(--ease-out);
+  }
+  .card-link:hover {
+    box-shadow: var(--shadow-xl);
+  }
+  .card-link .zoom {
+    transition: transform var(--duration-slower) var(--ease-out);
+  }
+  .card-link:hover .zoom {
+    transform: scale(1.04);
   }
   .card-elevated {
     box-shadow: var(--shadow-lg);
@@ -353,12 +392,19 @@ body {
   }
   .btn-secondary {
     background: var(--color-surface);
-    color: var(--color-neutral-700);
-    border-color: var(--color-neutral-300);
+    color: var(--color-neutral-800);
+    border-color: var(--color-neutral-200);
   }
   .btn-secondary:hover:not(:disabled) {
     background: var(--color-neutral-50);
     border-color: var(--color-neutral-400);
+  }
+  .btn-accent {
+    background: var(--color-accent-400);
+    color: var(--color-primary-950);
+  }
+  .btn-accent:hover:not(:disabled) {
+    background: var(--color-accent-100);
   }
   .btn-ghost {
     background: transparent;
