@@ -1,13 +1,11 @@
 import { useState } from "react";
 import { addDays, todayInIndia } from "../../shared/dates";
 import { Button, Check, Field, NumberField, Outside, Section, Select } from "../components/ui";
-import { MODES } from "../content/messages";
-import { msg, useI18n } from "../i18n";
+import { MODES, TICKET_STATUSES } from "../content/messages";
+import { useI18n } from "../i18n";
 import { RAIL_BOOKING, RAIL_ENQUIRY } from "../lib/links";
 import type { Leg, Trip } from "../lib/types";
 import type { TripContext } from "./useTrip";
-
-const STATUSES = [["planned", msg("Not booked yet")], ["waitlisted", msg("Waitlisted or RAC")], ["confirmed", msg("Confirmed")], ["failed", msg("Not confirmed or cancelled")]] as const;
 
 export default function TravelTab(context: TripContext) {
   const { t } = useI18n();
@@ -48,7 +46,7 @@ function LegCard({ trip, direction, leg, canEdit, change, busy }: TripContext & 
   );
   return (
     <Section title={title} action={canEdit && <Button onClick={() => setEditing(true)}>{t("Edit")}</Button>}>
-      <p className="text-neutral-600">{leg.fromPlace} → {leg.toPlace} · {t(STATUSES.find(([v]) => v === leg.status)![1])}</p>
+      <p className="text-neutral-600">{leg.fromPlace} → {leg.toPlace} · {t(TICKET_STATUSES.find(([v]) => v === leg.status)![1])}</p>
       <div className={leg.usingBackup ? "opacity-60 line-through" : ""}>{describe(leg)}</div>
       {needsBackup && (
         <div className="mt-3 p-3 rounded-xl bg-warning-50" role={leg.status === "failed" ? "alert" : undefined}>
@@ -96,7 +94,7 @@ function LegForm({ trip, direction, leg, title, busy, change, onClose }: { trip:
           <Field label={t("To")} required maxLength={80} value={form.toPlace} onChange={(e) => setForm({ ...form, toPlace: e.target.value })} />
         </div>
         {times(form, setForm)}
-        <Select label={t("Ticket")} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} options={STATUSES.map(([v, text]) => [v, t(text)] as const)} />
+        <Select label={t("Ticket")} value={form.status} onChange={(e) => setForm({ ...form, status: e.target.value })} options={TICKET_STATUSES.map(([v, text]) => [v, t(text)] as const)} />
         {form.status === "waitlisted" && <Field label={t("Decide by")} hint={t("It goes into your calendar file.")} type="date" value={form.decideBy} onChange={(e) => setForm({ ...form, decideBy: e.target.value })} />}
         <Check label={t("Add a Plan B")} checked={backup !== null} onChange={(on) => setBackup(on ? NO_BACKUP : null)} />
         {backup && times(backup, setBackup)}

@@ -46,7 +46,7 @@ export default function Account() {
         </form>
       </Section>
       <Section title={t("Your data")}>
-        <p className="mb-3">{t("Download everything we store about you as a file.")}</p>
+        <p className="mb-3">{t("Download everything we store about you as a PDF.")}</p>
         <a className="btn btn-secondary" href="/api/account/export" download>{t("Download my data")}</a>
       </Section>
       <Section title={t("Delete account")}>

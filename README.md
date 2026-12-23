@@ -21,6 +21,7 @@ that you can change, share, print and use without a signal.
 | **Guide** | Holidays, advice for five pilgrimage places, and Hindi phrase cards with sound. |
 | **Safety** | 112 and other helplines, your own contacts, a message with your location, and check-ins by email. |
 | **Trip pack** | Read-only link, print page, Google Calendar links, calendar file, and offline use on your phone. |
+| **Your data** | Download everything stored about you as a PDF, or delete your account. |
 
 The screens are in English and Hindi.
 
@@ -94,13 +95,14 @@ shared/            Dates and holidays, used on both sides
 server/places/     Places for 15 destinations, and the Wikidata lookup for others
 server/planning/   Reads the request, chooses places, sets times, adds up costs, checks the plan
 server/trips/      Trip access, edits and undo, weather, money, check-ins, calendar file
+server/export/     The PDF with everything stored about a person
 server/routes/     The API
 src/pages/         Screens
 src/trip/          The tabs of one trip
 src/content/       Guides, phrase cards and messages
 src/i18n/          English and Hindi
 prisma/            The database tables
-tests/             Tests for planning, reading requests, the API and the Hindi text
+tests/             Tests for planning, reading requests, the API, the PDF and the Hindi text
 ```
 
 **The AI only chooses.** Gemini gets a list of real places and may pick and order them. It cannot add

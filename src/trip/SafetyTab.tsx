@@ -2,21 +2,12 @@ import { useCallback, useEffect, useState } from "react";
 import Emergency from "../components/Emergency";
 import { useToaster } from "../components/Toaster";
 import { Button, Check, Field, Section } from "../components/ui";
-import { LIMITS } from "../content/messages";
-import { msg, useI18n } from "../i18n";
+import { CHECK_IN_STATUSES, LIMITS } from "../content/messages";
+import { useI18n } from "../i18n";
 import { api, ApiError } from "../lib/api";
 import { CONTACTS_KEY } from "../lib/offline";
 import type { Safety } from "../lib/types";
 
-const STATUS: Record<string, string> = {
-  awaiting_contact: msg("Waiting for your contact to say yes"),
-  active: msg("On"),
-  declined: msg("Your contact said no. Nobody will be emailed."),
-  safe: msg("You checked in"),
-  alerted: msg("Your contact was emailed"),
-  cancelled: msg("Cancelled"),
-  expired: msg("Your contact did not answer in time. Nobody was emailed."),
-};
 const storedContacts = (): Safety["contacts"] => {
   try {
     return JSON.parse(localStorage.getItem(CONTACTS_KEY) ?? "[]");
@@ -91,7 +82,7 @@ export default function SafetyTab() {
               return (
                 <li key={c.id} className="border border-neutral-200 rounded-xl p-3">
                   <p className="font-semibold">{c.contactName} · {moment(c.dueAt)}</p>
-                  <p>{t(STATUS[c.status] ?? c.status)}</p>
+                  <p>{t(CHECK_IN_STATUSES[c.status] ?? c.status)}</p>
                   {open && (
                     <div className="flex flex-wrap gap-2 mt-2">
                       <Button small kind="primary" busy={busy} onClick={() => send(`/check-ins/${c.id}/safe`, "POST")}>{t("I am safe")}</Button>

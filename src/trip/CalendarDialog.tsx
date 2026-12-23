@@ -1,9 +1,10 @@
 import { CalendarPlus, Download } from "lucide-react";
 import { Modal, Outside } from "../components/ui";
+import { MEALS } from "../content/messages";
 import { useI18n } from "../i18n";
 import { googleCalendar } from "../lib/calendar";
 import type { Trip, TripDay } from "../lib/types";
-import { isPause, MEALS } from "./DayList";
+import { isPause } from "./DayList";
 
 export default function CalendarDialog({ trip, onClose }: { trip: Trip; onClose: () => void }) {
   const { t, clock, date } = useI18n();
