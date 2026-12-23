@@ -32,6 +32,7 @@ export const hindi: Record<string, string> = {
   "The language is saved on this device only.": "भाषा सिर्फ़ इस डिवाइस पर सेव हुई है।",
   "Skip to main content": "मुख्य सामग्री पर जाएँ",
   "Main menu": "मुख्य मेन्यू",
+  "Destinations": "घूमने की जगहें",
   "My trips": "मेरी यात्राएँ",
   "Account": "खाता",
   "Sign in": "साइन इन",

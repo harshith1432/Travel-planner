@@ -179,7 +179,7 @@ export default function TripCreate() {
           <Button type="submit" kind="primary" className="btn-lg w-full" busy={state === "checking"}>{t("Make my plan")}</Button>
         </form>
       </div>
-      <aside className="hidden lg:block card overflow-hidden sticky top-20">
+      <aside className="hidden lg:block card overflow-hidden sticky top-24">
         <CoverPhoto destination={form.destination || "Jaipur"} className="w-full h-56" />
         <div className="p-6">
           <h2 className="font-display font-semibold text-2xl mb-3">{chosen?.name ?? t("What you get")}</h2>
