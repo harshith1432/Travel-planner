@@ -11,7 +11,10 @@ export default function Layout() {
   const { toast } = useToaster();
   const { pathname } = useLocation();
   const isLanding = pathname === "/";
-  useEffect(() => window.scrollTo({ top: 0, behavior: "instant" }), [pathname]);
+  useEffect(() => {
+    // In braces: newer browsers return a promise here, which React would take for a clean-up function.
+    window.scrollTo({ top: 0, behavior: "instant" });
+  }, [pathname]);
   const link = ({ isActive }: { isActive: boolean }) => `flex items-center min-h-11 px-2.5 sm:px-3 rounded-lg hover:bg-neutral-50 ${isActive ? "text-primary-700 font-semibold" : "text-neutral-600"}`;
   // On a phone the words make room for icons, so the menu stays on one line.
   const item = (Icon: typeof Map, text: string) => (
