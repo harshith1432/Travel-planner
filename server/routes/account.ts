@@ -2,6 +2,7 @@ import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import bcrypt from "bcryptjs";
 import { prisma } from "../db.js";
+import { accountPdf } from "../export/account.js";
 import { requireAuth, SESSION_COOKIE, type AuthedRequest } from "../middleware/auth.js";
 import { API_RATE_LIMIT, CREDENTIAL_RATE_LIMIT } from "../middleware/rateLimit.js";
 import { HttpError, parse, z } from "../validate.js";
@@ -16,21 +17,9 @@ router.patch("/", async (req: AuthedRequest, res) => {
   res.json({ user: publicUser(await prisma.user.update({ where: { id: req.userId! }, data })) });
 });
 
-/** Everything stored about the user, without the password hash or other people's private answers. */
 router.get("/export", async (req: AuthedRequest, res) => {
-  const userId = req.userId!;
-  const [user, trips, memberships, checkIns, placeFacts] = await Promise.all([
-    prisma.user.findUniqueOrThrow({ where: { id: userId }, include: { safety: true } }),
-    prisma.trip.findMany({
-      where: { userId },
-      include: { days: { include: { activities: true } }, legs: true, expenses: { include: { shares: true } }, settlements: true, polls: true, members: { select: { id: true, name: true, role: true } } },
-    }),
-    prisma.tripMember.findMany({ where: { userId }, include: { votes: true, shares: true, expensesPaid: true } }),
-    prisma.checkIn.findMany({ where: { userId }, omit: { contactToken: true } }),
-    prisma.placeFact.findMany({ where: { userId } }),
-  ]);
-  const { passwordHash: _passwordHash, ...profile } = user;
-  res.attachment("travel-saathi-data.json").json({ exportedAt: new Date().toISOString(), profile, trips, memberships, checkIns, placeFacts });
+  const pdf = await accountPdf(req.userId!);
+  res.attachment("travel-saathi-data.pdf").send(pdf);
 });
 
 router.delete("/", rateLimit(CREDENTIAL_RATE_LIMIT), async (req: AuthedRequest, res) => {

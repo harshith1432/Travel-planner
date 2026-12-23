@@ -2,15 +2,14 @@ import type { ReactNode } from "react";
 import { BadgeCheck, Check, Footprints, Lock, Utensils } from "lucide-react";
 import { HOLIDAYS } from "../../shared/holidays";
 import { Outside } from "../components/ui";
-import { HOLIDAY_NAMES, MODES } from "../content/messages";
-import { msg, useI18n } from "../i18n";
+import { HOLIDAY_NAMES, MEALS, MODES } from "../content/messages";
+import { useI18n } from "../i18n";
 import { directions, foodSearch, isPoint } from "../lib/links";
 import type { PublicTrip, Stop, Trip, TripDay } from "../lib/types";
 
 type AnyDay = TripDay | PublicTrip["days"][number];
 type AnyStop = AnyDay["activities"][number];
 
-const MEALS: Record<string, string> = { Breakfast: msg("Breakfast"), Lunch: msg("Lunch"), Dinner: msg("Dinner"), "Break and toilet stop": msg("Break and toilet stop"), Rest: msg("Rest") };
 export const isPause = (stop: AnyStop) => ("isAutomatic" in stop ? stop.isAutomatic : stop.activity in MEALS);
 
 /** One day of a plan. The owner's screen, the shared page and the printed page all use it. */

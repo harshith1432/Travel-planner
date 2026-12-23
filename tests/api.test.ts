@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../server/app.js";
 import { prisma } from "../server/db.js";
+import { PdfWriter } from "../server/export/pdf.js";
 import { addDays, todayInIndia, weekdayOf } from "../shared/dates.js";
 
 const mail = vi.hoisted(() => ({ sent: [] as { to: { address: string }; subject: string; text: string }[], fail: false }));
@@ -337,9 +338,22 @@ describe.skipIf(!enabled)("API", () => {
     const ids = members.map((m: any) => m.id);
     await ravi.post(`/api/trips/${trip.id}/expenses`).send({ id: randomUUID(), title: "Taxi", amount: 200, category: "Transport", paidById: ids[1], split: ids.map((memberId: string) => ({ memberId })) }).expect(201);
 
-    const exported = await ravi.get("/api/account/export").expect(200);
-    expect(exported.text).toContain("ravi@example.com");
-    expect(exported.text).not.toContain("passwordHash");
+    // Letters in a PDF are stored as glyph numbers, so this looks at what is given to the writer.
+    const row = vi.spyOn(PdfWriter.prototype, "row");
+    const exported = await ravi.get("/api/account/export").expect(200).expect("Content-Type", "application/pdf").expect("Content-Disposition", 'attachment; filename="travel-saathi-data.pdf"');
+    expect(exported.body.subarray(0, 5).toString()).toBe("%PDF-");
+    const ravisData = row.mock.calls.map(([cells]) => cells.map((c) => c.text).join(": "));
+    expect(ravisData).toEqual(expect.arrayContaining(["Email: ravi@example.com", "What you can do: Can change the plan", "Taxi: ₹100"]));
+    expect(ravisData.join()).not.toContain("$2"); // how a password hash starts
+
+    row.mockClear();
+    await owner.patch("/api/account").send({ language: "hi" }).expect(200);
+    await owner.get("/api/account/export").expect(200);
+    const ashasData = row.mock.calls.map(([cells]) => cells.map((c) => c.text).join(": "));
+    expect(ashasData).toEqual(expect.arrayContaining(["ईमेल: asha@example.com", "कहाँ से: Bengaluru"]));
+    expect(ashasData.join()).toContain(sightsOn(trip)[0].location);
+    expect(ashasData.join()).not.toContain("ravi@example.com");
+    row.mockRestore();
     await ravi.delete("/api/account").send({ password: "wrong" }).expect(403);
     await ravi.delete("/api/account").send({ password }).expect(200);
     await ravi.get("/api/auth/me").expect(401);

@@ -62,6 +62,20 @@ export async function getKnownDestination(name: string): Promise<DestinationData
   return findCurated(name) ?? (await readStored(normaliseName(name)))?.data ?? null;
 }
 
+/** Names for place ids, from the built-in list and from earlier lookups. */
+export async function placeNames(ids: string[]): Promise<Map<string, string>> {
+  const names = new Map(CURATED_DESTINATIONS.flatMap((d) => d.places).map((p) => [p.id, p.name]));
+  const missing = [...new Set(ids)].filter((id) => !names.has(id));
+  if (missing.length) {
+    const rows = await prisma.place.findMany({ where: { OR: missing.map((id) => ({ id: { endsWith: `:${id}` } })) } });
+    for (const row of rows) {
+      const place = fromJson<PlaceRecord | null>(row.dataJson, null);
+      if (place) names.set(place.id, place.name);
+    }
+  }
+  return names;
+}
+
 /** Places for a destination, or null when nothing reliable is known about it. */
 export async function getDestination(name: string): Promise<DestinationData | null> {
   const curated = findCurated(name);
