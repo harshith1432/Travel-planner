@@ -252,7 +252,8 @@ body {
 /* ==========================================================================
    Utility Layers (Tailwind v4)
    ========================================================================== */
-@layer utilities {
+/* Below Tailwind's own classes, so that "pl-12" on an input really moves its text. */
+@layer components {
   /* Text Balance for Headlines */
   .text-balance {
     text-wrap: balance;
