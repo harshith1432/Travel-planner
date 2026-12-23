@@ -1,9 +1,12 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { prisma, toJson } from "../db.js";
 import { requireAuth } from "../middleware/auth.js";
+import { API_RATE_LIMIT } from "../middleware/rateLimit.js";
 import { requireTripOwnership, type TripScopedRequest } from "../middleware/trip.js";
 
 const router = Router({ mergeParams: true });
+router.use(rateLimit(API_RATE_LIMIT));
 router.use(requireAuth);
 router.use("/trips/:tripId/bookings", requireTripOwnership);
 router.use("/trips/:tripId/expenses", requireTripOwnership);

@@ -1,8 +1,11 @@
 import { Router } from "express";
+import { rateLimit } from "express-rate-limit";
 import { prisma, toJson, fromJson } from "../db.js";
 import { requireAuth, type AuthedRequest } from "../middleware/auth.js";
+import { API_RATE_LIMIT } from "../middleware/rateLimit.js";
 
 const router = Router();
+router.use(rateLimit(API_RATE_LIMIT));
 router.use(requireAuth);
 
 const DEFAULT_CONTACTS = [
