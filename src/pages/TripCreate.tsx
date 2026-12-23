@@ -10,8 +10,8 @@ import { CoverPhoto } from "../components/Photo";
 import { useToaster } from "../components/Toaster";
 import { Button, Check, Chips, Field, Loading, NumberField, Section, Select } from "../components/ui";
 import { DESTINATIONS, findDestination } from "../content/destinations";
-import { INTERESTS, PACES, PROBLEMS, SUGGESTIONS, WAKE_TIMES } from "../content/messages";
-import { msg, useI18n } from "../i18n";
+import { HOTELS, INTERESTS, PACES, PROBLEMS, STYLES, SUGGESTIONS, WAKE_TIMES } from "../content/messages";
+import { useI18n } from "../i18n";
 import { api } from "../lib/api";
 
 const EMPTY = {
@@ -32,11 +32,6 @@ const EMPTY = {
   mustSee: "",
   comfort: DEFAULT_COMFORT,
 };
-const HOTELS = [
-  ["No Preference", msg("Choose for my budget")], ["Dharamshala", msg("Dharamshala or hostel")], ["Budget Hotel", msg("Budget hotel")], ["Homestay", msg("Homestay")],
-  ["3 Star", msg("3-star hotel")], ["4 Star", msg("4-star hotel")], ["5 Star", msg("5-star hotel")],
-] as const;
-const STYLES = [["Budget", msg("Low cost")], ["Balanced", msg("Normal")], ["Luxury", msg("Comfort first")]] as const;
 
 const list = (text: string) => text.split(",").map((item) => item.trim()).filter(Boolean);
 

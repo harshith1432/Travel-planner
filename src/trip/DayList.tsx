@@ -3,15 +3,14 @@ import { BadgeCheck, Bus, Car, Check, Clock, Coffee, Footprints, Lock, Ticket, T
 import { HOLIDAYS } from "../../shared/holidays";
 import { PlacePhoto } from "../components/Photo";
 import { Outside } from "../components/ui";
-import { HOLIDAY_NAMES, MODES } from "../content/messages";
-import { msg, useI18n } from "../i18n";
+import { HOLIDAY_NAMES, MEALS, MODES } from "../content/messages";
+import { useI18n } from "../i18n";
 import { directions, foodSearch, isPoint } from "../lib/links";
 import type { PublicTrip, Stop, Trip, TripDay } from "../lib/types";
 
 type AnyDay = TripDay | PublicTrip["days"][number];
 type AnyStop = AnyDay["activities"][number];
 
-const MEALS: Record<string, string> = { Breakfast: msg("Breakfast"), Lunch: msg("Lunch"), Dinner: msg("Dinner"), "Break and toilet stop": msg("Break and toilet stop"), Rest: msg("Rest") };
 const MODE_ICONS: Record<string, typeof Car> = { Walk: Footprints, Metro: TramFront, Bus };
 export const isPause = (stop: AnyStop) => ("isAutomatic" in stop ? stop.isAutomatic : stop.activity in MEALS);
 

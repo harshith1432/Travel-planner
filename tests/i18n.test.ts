@@ -3,12 +3,13 @@ import path from "path";
 import { describe, expect, it } from "vitest";
 import { hindi } from "../src/i18n/hi.js";
 
-/** Every text passed to t("…") or msg("…") anywhere in src. */
+/** Every text passed to t("…") or msg("…") in src, or in the data download that the server writes. */
 function texts(): Set<string> {
   const found = new Set<string>();
-  for (const file of fs.readdirSync("src", { recursive: true, encoding: "utf8" })) {
+  const files = ["src", "server/export"].flatMap((folder) => fs.readdirSync(folder, { recursive: true, encoding: "utf8" }).map((file) => path.join(folder, file)));
+  for (const file of files) {
     if (!/\.tsx?$/.test(file)) continue;
-    const source = fs.readFileSync(path.join("src", file), "utf8");
+    const source = fs.readFileSync(file, "utf8");
     for (const [, literal] of source.matchAll(/\b(?:t|msg|translate)\((?:language, )?("(?:[^"\\]|\\.)*")/g)) found.add(JSON.parse(literal));
     // Two texts chosen by a condition: t(x ? "…" : "…")
     for (const [, a, b] of source.matchAll(/\bt\([^()"]*(?:"[^"]*")?[^()"]*\? ("[^"]*") : ("[^"]*")/g)) [a, b].forEach((literal) => found.add(JSON.parse(literal)));

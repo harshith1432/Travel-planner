@@ -14,6 +14,8 @@ model User {
   name               String
   verificationStatus String   @default("Unverified")
   language           String   @default("en")
+  // Goes up when the password is reset, which ends every older session and reset link.
+  sessionVersion     Int      @default(0)
   createdAt          DateTime @default(now())
 
   trips    Trip[]

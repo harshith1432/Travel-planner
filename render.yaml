@@ -15,7 +15,7 @@ services:
         sync: false
       - key: CORS_ORIGIN
         sync: false
-      # Only for check-in emails. See README.md.
+      # For password reset and check-in emails. See README.md.
       - key: PUBLIC_URL
         sync: false
       - key: SMTP_URL

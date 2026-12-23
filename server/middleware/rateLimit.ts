@@ -38,6 +38,17 @@ export const CREDENTIAL_RATE_LIMIT: Partial<Options> = {
   message: { error: "Too many attempts. Please try again in 15 minutes." },
 };
 
+/**
+ * Limit on password reset emails to one address, whoever asks for them, so that nobody
+ * can fill someone else's inbox.
+ */
+export const RESET_EMAIL_RATE_LIMIT: Partial<Options> = {
+  ...API_RATE_LIMIT,
+  limit: 5,
+  keyGenerator: (req: Request) => String(req.body?.email ?? "").trim().toLowerCase(),
+  message: { error: "Too many attempts. Please try again in 15 minutes." },
+};
+
 /** Limit on requests that can call Gemini or look up a new destination. */
 export const AI_RATE_LIMIT: Partial<Options> = {
   ...API_RATE_LIMIT,

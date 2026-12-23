@@ -3,17 +3,11 @@ import { ArrowDown, ArrowUp, Lock, MoreHorizontal, Repeat, Unlock } from "lucide
 import type { SwapOption } from "../../server/trips/service";
 import { PlacePhoto } from "../components/Photo";
 import { Button, Check, Field, Loading, Modal, NumberField, Select } from "../components/ui";
-import { msg, useI18n } from "../i18n";
+import { PLACE_FACTS } from "../content/messages";
+import { useI18n } from "../i18n";
 import { api } from "../lib/api";
 import type { Stop, Trip, TripDay } from "../lib/types";
 import type { TripContext } from "./useTrip";
-
-const FACTS = [
-  ["steps", msg("Steps"), [["none", msg("None")], ["few", msg("A few")], ["many", msg("Many")]]],
-  ["wheelchair", msg("Wheelchair can get in"), [["yes", msg("Yes")], ["no", msg("No")]]],
-  ["toilet", msg("Toilet"), [["yes", msg("Yes")], ["no", msg("No")]]],
-  ["seating", msg("Places to sit"), [["yes", msg("Yes")], ["no", msg("No")]]],
-] as const;
 
 export default function StopActions({ stop, day, trip, change, busy }: { stop: Stop; day: TripDay; trip: Trip } & Pick<TripContext, "change" | "busy">) {
   const { t } = useI18n();
@@ -149,7 +143,7 @@ function PlaceFacts({ tripId, stopId }: { tripId: string; stopId: string }) {
       <p className="text-sm text-neutral-600 my-2">{t("Reported by travellers. Have you been there? Tell others.")}</p>
       {error && <p className="error-text" role="alert">{t(error)}</p>}
       <dl className="space-y-2">
-        {FACTS.map(([key, label, answers]) => {
+        {PLACE_FACTS.map(([key, label, answers]) => {
           const fact = facts?.find((f) => f.key === key);
           const answer = answers.find(([value]) => value === fact?.value);
           return (

@@ -3,6 +3,7 @@ import request from "supertest";
 import { afterAll, beforeAll, beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../server/app.js";
 import { prisma } from "../server/db.js";
+import { PdfWriter } from "../server/export/pdf.js";
 import { addDays, todayInIndia, weekdayOf } from "../shared/dates.js";
 
 const mail = vi.hoisted(() => ({ sent: [] as { to: { address: string }; subject: string; text: string }[], fail: false }));
@@ -327,6 +328,53 @@ describe.skipIf(!enabled)("API", () => {
     await agent.post("/api/safety/check-ins").send(body).expect(503);
   });
 
+  it("resets a forgotten password once and ends older sessions", async () => {
+    const forgot = (email: string) => request(app).post("/api/auth/forgot-password").send({ email });
+    const reset = (token: string, newPassword: string) => request(app).post("/api/auth/reset-password").send({ token, password: newPassword });
+    const phone = await signUp("Leela");
+    const unknown = await forgot("nobody@example.com").expect(200);
+    const known = await forgot(" Leela@Example.com ").expect(200);
+    expect(known.body).toEqual(unknown.body);
+    await vi.waitFor(() => expect(mail.sent).toHaveLength(1));
+    expect(mail.sent[0].to.address).toBe("leela@example.com");
+    const token = mail.sent[0].text.match(/https:\/\/trips\.example\/reset-password#(\S+)/)![1];
+
+    await reset(token, "short").expect(400);
+    await reset(`${token}x`, "a new password").expect(400);
+    await phone.get("/api/auth/me").expect(200);
+
+    const done = await reset(token, "a new password").expect(200);
+    expect(done.body.user.email).toBe("leela@example.com");
+    await request(app).get("/api/auth/me").set("Cookie", done.headers["set-cookie"]).expect(200);
+    await reset(token, "another password").expect(400);
+    await phone.get("/api/auth/me").expect(401);
+    await phone.get("/api/trips").expect(401);
+    await request(app).post("/api/auth/login").send({ email: "leela@example.com", password }).expect(401);
+    await request(app).post("/api/auth/login").send({ email: "leela@example.com", password: "a new password" }).expect(200);
+  });
+
+  it("refuses an old reset link", async () => {
+    await signUp("Leela");
+    await request(app).post("/api/auth/forgot-password").send({ email: "leela@example.com" }).expect(200);
+    await vi.waitFor(() => expect(mail.sent).toHaveLength(1));
+    const token = mail.sent[0].text.match(/reset-password#(\S+)/)![1];
+    vi.useFakeTimers({ toFake: ["Date"], now: Date.now() + 31 * 60_000 });
+    try {
+      await request(app).post("/api/auth/reset-password").send({ token, password: "a new password" }).expect(400);
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+
+  it("limits reset emails to one address and says when the site cannot send any", async () => {
+    const forgot = () => request(app).post("/api/auth/forgot-password").send({ email: "often@example.com" });
+    vi.stubEnv("SMTP_URL", "");
+    await forgot().expect(503);
+    vi.stubEnv("SMTP_URL", "smtp://localhost");
+    for (let i = 0; i < 4; i++) await forgot().expect(200);
+    await forgot().expect(429);
+  });
+
   it("exports and deletes an account, and keeps other people's balances right", async () => {
     const owner = await signUp("Asha");
     const trip = await makeTrip(owner);
@@ -337,9 +385,22 @@ describe.skipIf(!enabled)("API", () => {
     const ids = members.map((m: any) => m.id);
     await ravi.post(`/api/trips/${trip.id}/expenses`).send({ id: randomUUID(), title: "Taxi", amount: 200, category: "Transport", paidById: ids[1], split: ids.map((memberId: string) => ({ memberId })) }).expect(201);
 
-    const exported = await ravi.get("/api/account/export").expect(200);
-    expect(exported.text).toContain("ravi@example.com");
-    expect(exported.text).not.toContain("passwordHash");
+    // Letters in a PDF are stored as glyph numbers, so this looks at what is given to the writer.
+    const row = vi.spyOn(PdfWriter.prototype, "row");
+    const exported = await ravi.get("/api/account/export").expect(200).expect("Content-Type", "application/pdf").expect("Content-Disposition", 'attachment; filename="travel-saathi-data.pdf"');
+    expect(exported.body.subarray(0, 5).toString()).toBe("%PDF-");
+    const ravisData = row.mock.calls.map(([cells]) => cells.map((c) => c.text).join(": "));
+    expect(ravisData).toEqual(expect.arrayContaining(["Email: ravi@example.com", "What you can do: Can change the plan", "Taxi: ₹100"]));
+    expect(ravisData.join()).not.toContain("$2"); // how a password hash starts
+
+    row.mockClear();
+    await owner.patch("/api/account").send({ language: "hi" }).expect(200);
+    await owner.get("/api/account/export").expect(200);
+    const ashasData = row.mock.calls.map(([cells]) => cells.map((c) => c.text).join(": "));
+    expect(ashasData).toEqual(expect.arrayContaining(["ईमेल: asha@example.com", "कहाँ से: Bengaluru"]));
+    expect(ashasData.join()).toContain(sightsOn(trip)[0].location);
+    expect(ashasData.join()).not.toContain("ravi@example.com");
+    row.mockRestore();
     await ravi.delete("/api/account").send({ password: "wrong" }).expect(403);
     await ravi.delete("/api/account").send({ password }).expect(200);
     await ravi.get("/api/auth/me").expect(401);

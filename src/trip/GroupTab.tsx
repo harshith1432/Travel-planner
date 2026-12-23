@@ -2,15 +2,14 @@ import { useCallback, useEffect, useState } from "react";
 import { useNavigate } from "react-router-dom";
 import { useToaster } from "../components/Toaster";
 import { Button, Check, Chips, Failure, Field, Loading, NumberField, Section, Select } from "../components/ui";
-import { INTERESTS, PACES } from "../content/messages";
-import { msg, useI18n } from "../i18n";
+import { INTERESTS, PACES, ROLES } from "../content/messages";
+import { useI18n } from "../i18n";
 import { api } from "../lib/api";
 import { whatsApp } from "../lib/links";
 import { forgetTrip } from "../lib/offline";
 import type { Group, Preferences } from "../lib/types";
 import type { TripContext } from "./useTrip";
 
-const ROLES: Record<string, string> = { owner: msg("Made this trip"), editor: msg("Can change the plan"), viewer: msg("Can look and vote") };
 const NO_PREFERENCES: Preferences = { interests: [], pace: "Moderate", maxBudget: null, avoidStairs: false, mustSee: "" };
 
 export default function GroupTab(context: TripContext) {

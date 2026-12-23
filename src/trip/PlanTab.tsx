@@ -6,6 +6,7 @@ import { PLANS, UNDO } from "../content/messages";
 import { useI18n } from "../i18n";
 import { api } from "../lib/api";
 import AlertList from "./AlertList";
+import CalendarDialog from "./CalendarDialog";
 import { DayHeading, DayStops } from "./DayList";
 import Issues from "./Issues";
 import SettingsDialog from "./SettingsDialog";
@@ -21,7 +22,7 @@ function MapMissing() {
 export default function PlanTab(context: TripContext) {
   const { trip, canEdit, change, busy } = context;
   const { t, moment } = useI18n();
-  const [dialog, setDialog] = useState<"settings" | "plans" | null>(null);
+  const [dialog, setDialog] = useState<"settings" | "plans" | "calendar" | null>(null);
   const [adding, setAdding] = useState<number | null>(null);
   const [mapDay, setMapDay] = useState(1);
   const list = useRef<HTMLDivElement>(null);
@@ -49,7 +50,7 @@ export default function PlanTab(context: TripContext) {
           </>
         )}
         <Button onClick={() => window.print()}><Printer className="w-4 h-4" aria-hidden="true" />{t("Print")}</Button>
-        {trip.startDate && <a className="btn btn-secondary" href={`/api/trips/${trip.id}/calendar.ics`} download><CalendarPlus className="w-4 h-4" aria-hidden="true" />{t("Add to calendar")}</a>}
+        {trip.startDate && <Button onClick={() => setDialog("calendar")}><CalendarPlus className="w-4 h-4" aria-hidden="true" />{t("Add to calendar")}</Button>}
       </div>
       {!trip.startDate && <p className="card p-3 bg-warning-50">{t("Add your dates, so we can check closed days, holidays and weather.")}</p>}
       {trip.planSource === "legacy" && <p className="card p-3 bg-warning-50">{t("This plan was made by an older version and may contain wrong places. Make new plans in “Dates and settings”.")}</p>}
@@ -92,6 +93,7 @@ export default function PlanTab(context: TripContext) {
 
       {dialog === "settings" && <SettingsDialog {...context} onClose={() => setDialog(null)} />}
       {dialog === "plans" && <PlansDialog {...context} onClose={() => setDialog(null)} />}
+      {dialog === "calendar" && <CalendarDialog trip={trip} onClose={() => setDialog(null)} />}
       {adding !== null && <AddDialog {...context} dayNumber={adding} onClose={() => setAdding(null)} />}
     </div>
   );

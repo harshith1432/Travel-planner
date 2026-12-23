@@ -5,12 +5,14 @@ import RequireAuth from "./context/RequireAuth";
 import Account from "./pages/Account";
 import CheckInAnswer from "./pages/CheckInAnswer";
 import Dashboard from "./pages/Dashboard";
+import ForgotPassword from "./pages/ForgotPassword";
 import Help from "./pages/Help";
 import Invite from "./pages/Invite";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
 import PhotoCredits from "./pages/PhotoCredits";
 import Privacy from "./pages/Privacy";
+import ResetPassword from "./pages/ResetPassword";
 import SharedTrip from "./pages/SharedTrip";
 import Signup from "./pages/Signup";
 import TripCreate from "./pages/TripCreate";
@@ -24,6 +26,8 @@ export default function App() {
           <Route element={<Layout />}>
             <Route path="/" element={<Landing />} />
             <Route path="/login" element={<Login />} />
+            <Route path="/forgot-password" element={<ForgotPassword />} />
+            <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/privacy" element={<Privacy />} />
             <Route path="/photo-credits" element={<PhotoCredits />} />
