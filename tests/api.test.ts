@@ -26,7 +26,10 @@ const password = "correct horse";
 
 async function signUp(name: string): Promise<Agent> {
   const agent = request.agent(app);
-  await agent.post("/api/auth/signup").send({ name, email: `${name.toLowerCase()}@example.com`, password }).expect(200);
+  await agent.post("/api/auth/signup").send({ name, email: `${name.toLowerCase()}@example.com`, password }).expect(200).expect((res) => {
+    const token = String(res.headers["set-cookie"]).match(/csrf_token=([\w-]+)/)?.[1];
+    agent.set("X-CSRF-Token", token ?? "");
+  });
   return agent;
 }
 
@@ -257,6 +260,8 @@ describe.skipIf(!enabled)("API", () => {
     const owner = await signUp("Asha");
     const trip = await makeTrip(owner);
     await owner.delete(`/api/trips/${trip.id}`).set("Sec-Fetch-Site", "cross-site").expect(403);
+    await owner.delete(`/api/trips/${trip.id}`).set("X-CSRF-Token", "").expect(403);
+    await owner.delete(`/api/trips/${trip.id}`).set("X-CSRF-Token", "guess").expect(403);
     await owner.delete(`/api/trips/${trip.id}`).set("Sec-Fetch-Site", "same-origin").expect(200);
   });
 

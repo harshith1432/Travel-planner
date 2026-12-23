@@ -15,13 +15,25 @@ export class ApiError extends Error {
 /** A free server can need most of a minute to wake up. */
 const TIMEOUT_MS = 100_000;
 
+const readCsrfToken = () => document.cookie.match(/(?:^|; )csrf_token=([^;]*)/)?.[1];
+
+/** The server wants this cookie's value back with every change. Any answer from it sets the cookie. */
+async function csrfToken(): Promise<string> {
+  if (!readCsrfToken()) await fetch("/api/health", { signal: AbortSignal.timeout(TIMEOUT_MS) });
+  return readCsrfToken() ?? "";
+}
+
 export async function api<T = unknown>(path: string, method = "GET", body?: unknown): Promise<T> {
   let res: Response;
   try {
     res = await fetch(`/api${path}`, {
       method,
       signal: AbortSignal.timeout(TIMEOUT_MS),
-      ...(body === undefined ? {} : { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) }),
+      headers: {
+        ...(method === "GET" ? {} : { "X-CSRF-Token": await csrfToken() }),
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
     });
   } catch {
     throw new ApiError(msg("We could not reach the server. Check your connection and try again."), 0);

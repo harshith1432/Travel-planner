@@ -12,7 +12,7 @@ router.use(rateLimit(API_RATE_LIMIT));
 const credentialLimiter = rateLimit(CREDENTIAL_RATE_LIMIT);
 
 export const COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production" };
-const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
+export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
 export const publicUser = (user: User) => ({ id: user.id, email: user.email, name: user.name, language: user.language });
 

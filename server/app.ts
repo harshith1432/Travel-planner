@@ -1,16 +1,18 @@
 import "./env.js";
+import { randomBytes } from "crypto";
 import express, { Router } from "express";
 import "express-async-errors"; // patches Express 4 to forward rejected async handlers to error middleware
 import cookieParser from "cookie-parser";
 
 import accountRoutes from "./routes/account.js";
-import authRoutes from "./routes/auth.js";
+import authRoutes, { COOKIE_OPTIONS, SESSION_MS } from "./routes/auth.js";
 import groupRoutes from "./routes/group.js";
 import moneyRoutes from "./routes/money.js";
 import planRoutes from "./routes/plan.js";
 import publicRoutes from "./routes/public.js";
 import safetyRoutes from "./routes/safety.js";
 import tripRoutes from "./routes/trips.js";
+import { SESSION_COOKIE } from "./middleware/auth.js";
 import { TRUST_PROXY_HOPS } from "./middleware/rateLimit.js";
 import { HttpError } from "./validate.js";
 
@@ -30,14 +32,23 @@ export function createApp() {
       res.setHeader("Access-Control-Allow-Origin", origin);
       res.setHeader("Access-Control-Allow-Credentials", "true");
       res.setHeader("Access-Control-Allow-Methods", "GET,POST,PUT,PATCH,DELETE,OPTIONS");
-      res.setHeader("Access-Control-Allow-Headers", "Content-Type");
+      res.setHeader("Access-Control-Allow-Headers", "Content-Type, X-CSRF-Token");
     }
     if (req.method === "OPTIONS") return res.sendStatus(204);
-    // The session cookie is SameSite=Lax. This also stops other sites' pages in browsers that say
-    // where a request came from.
-    const changesData = req.method !== "GET" && req.method !== "HEAD";
-    if (changesData && req.headers["sec-fetch-site"] === "cross-site" && !(origin && allowedOrigins.includes(origin))) {
-      return res.status(403).json({ error: "This request came from another website." });
+    next();
+  });
+
+  // Another website can make a browser send our cookies, but it cannot read them. So a change from a
+  // signed-in person must repeat the value of the csrf_token cookie in a header.
+  app.use((req, res, next) => {
+    if (!req.cookies.csrf_token) res.cookie("csrf_token", randomBytes(32).toString("base64url"), { ...COOKIE_OPTIONS, httpOnly: false, maxAge: SESSION_MS });
+    const isChange = req.method !== "GET" && req.method !== "HEAD";
+    const origin = req.headers.origin;
+    if (!isChange || (origin && allowedOrigins.includes(origin))) return next();
+    const crossSite = req.headers["sec-fetch-site"] === "cross-site";
+    const signedIn = Boolean(req.cookies[SESSION_COOKIE]);
+    if (crossSite || (signedIn && (!req.cookies.csrf_token || req.cookies.csrf_token !== req.get("X-CSRF-Token")))) {
+      return res.status(403).json({ error: "We could not check this request. Please reload the page and try again." });
     }
     next();
   });

@@ -9,7 +9,7 @@ export default function Privacy() {
     [t("Other services"), t("Our server asks Open-Meteo for the weather and Wikidata for places. Your browser loads map pictures from OpenStreetMap, which then sees your internet address.")],
     [t("Your location"), t("We ask only when you press a button. It is stored only if you add it to a check-in. We never follow you.")],
     [t("On your device"), t("Trips you open are saved on this device so they work without a signal. Signing out removes them.")],
-    [t("Cookies"), t("One cookie keeps you signed in. There are no advertising or tracking cookies.")],
+    [t("Cookies"), t("One cookie keeps you signed in, and one stops other websites from acting in your name. There are no advertising or tracking cookies.")],
     [t("Leaving"), t("You can download or delete everything on the Account page at any time.")],
   ];
   return (
