@@ -10,6 +10,7 @@ import Help from "./pages/Help";
 import Invite from "./pages/Invite";
 import Landing from "./pages/Landing";
 import Login from "./pages/Login";
+import PhotoCredits from "./pages/PhotoCredits";
 import Privacy from "./pages/Privacy";
 import ResetPassword from "./pages/ResetPassword";
 import SharedTrip from "./pages/SharedTrip";
@@ -29,6 +30,7 @@ export default function App() {
             <Route path="/reset-password" element={<ResetPassword />} />
             <Route path="/signup" element={<Signup />} />
             <Route path="/privacy" element={<Privacy />} />
+            <Route path="/photo-credits" element={<PhotoCredits />} />
             <Route path="/help" element={<Help />} />
             <Route path="/shared/:token" element={<SharedTrip />} />
             <Route path="/check-in/:token" element={<CheckInAnswer />} />

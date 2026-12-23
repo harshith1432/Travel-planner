@@ -1,7 +1,8 @@
 import { StrictMode } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/dm-sans";
-import "@fontsource-variable/space-grotesk";
+import "@fontsource-variable/anek-devanagari";
+import "@fontsource-variable/anek-latin";
 import App from "./App";
 import { AuthProvider } from "./context/AuthContext";
 import { LanguageProvider } from "./i18n";

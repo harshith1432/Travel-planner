@@ -49,7 +49,7 @@ export default function GroupTab(context: TripContext) {
   if (!group) return <Loading />;
   const props = { ...context, group, send, busy: busy || context.busy, canEdit: trip.role !== "viewer" && !savedAt };
   return (
-    <div className="space-y-5">
+    <div className="panels">
       <People {...props} />
       <Wishes {...props} />
       <Polls {...props} />

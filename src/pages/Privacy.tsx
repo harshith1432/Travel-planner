@@ -14,7 +14,7 @@ export default function Privacy() {
   ];
   return (
     <article className="max-w-3xl mx-auto space-y-5">
-      <h1 className="font-display text-2xl font-semibold">{t("Privacy")}</h1>
+      <h1 className="font-display text-4xl font-semibold">{t("Privacy")}</h1>
       {items.map(([title, body]) => (
         <section key={title}>
           <h2 className="font-display font-semibold text-lg">{title}</h2>

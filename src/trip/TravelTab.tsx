@@ -10,7 +10,7 @@ import type { TripContext } from "./useTrip";
 export default function TravelTab(context: TripContext) {
   const { t } = useI18n();
   return (
-    <div className="space-y-5">
+    <div className="panels">
       <p className="text-neutral-600">
         {t("Type in your train, bus or flight. The first and last day then fit around it.")}{" "}
         {t("We cannot see live train status or book tickets. Use the official sites:")} <Outside href={RAIL_BOOKING}>IRCTC</Outside>, <Outside href={RAIL_ENQUIRY}>{t("train enquiry")}</Outside>.

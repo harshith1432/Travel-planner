@@ -23,7 +23,7 @@ that you can change, share, print and use without a signal.
 | **Trip pack** | Read-only link, print page, Google Calendar links, calendar file, and offline use on your phone. |
 | **Your data** | Download everything stored about you as a PDF, or delete your account. |
 
-The screens are in English and Hindi.
+The screens are in English and Hindi. Destinations and almost all places on our list have a photo.
 
 ### What it does not do
 
@@ -99,7 +99,7 @@ server/export/     The PDF with everything stored about a person
 server/routes/     The API
 src/pages/         Screens
 src/trip/          The tabs of one trip
-src/content/       Guides, phrase cards and messages
+src/content/       Guides, phrase cards, messages and photo credits
 src/i18n/          English and Hindi
 prisma/            The database tables
 tests/             Tests for planning, reading requests, the API, the PDF and the Hindi text
@@ -117,6 +117,14 @@ Amritsar, and Haridwar with Rishikesh are in [server/places/curated.ts](server/p
 > **Check before you rely on them.** Most opening hours, prices and positions in this list were
 > written from general knowledge. The app marks them as "usually" and "estimate". Only prices with a
 > link were read from a source.
+
+### Photos
+
+The photos in `public/photos` come from Wikimedia Commons, cropped and made smaller. The photographer,
+licence and source of each one are in [src/content/photos.ts](src/content/photos.ts) and on the
+**Photo credits** page, which the licences ask for. A new place needs a photo and an entry there,
+or its id in `WITHOUT_PHOTO`; `npm test` tells you what is missing. Those places, and the ones that were
+looked up on Wikidata, show a plain block.
 
 ### Look after these
 

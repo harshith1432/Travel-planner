@@ -13,7 +13,7 @@ export default function BudgetTab({ trip, canEdit, change, busy }: TripContext) 
   const [price, setPrice] = useState<number | null>(stay?.isActualPrice ? stay.low : null);
   const status = { within: t("Fits your budget of {amount}", { amount: rupees(costs.budget) }), tight: t("May go over your budget of {amount}", { amount: rupees(costs.budget) }), over: t("Over your budget of {amount}, even at the lowest prices", { amount: rupees(costs.budget) }) }[costs.status];
   return (
-    <div className="space-y-5">
+    <div className="panels">
       <Section title={t("What this trip is likely to cost")}>
         <p className="font-display text-2xl font-semibold">{range(costs.low, costs.high)}</p>
         <p className="text-neutral-600">{t("For {n} people together. {amount} per person.", { n: trip.travelersCount, amount: range(costs.perPersonLow, costs.perPersonHigh) })}</p>

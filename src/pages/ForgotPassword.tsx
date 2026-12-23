@@ -15,7 +15,7 @@ export default function ForgotPassword() {
   if (sent) {
     return (
       <div className="max-w-md mx-auto py-8">
-        <h1 className="font-display text-2xl font-semibold mb-6">{t("Check your email")}</h1>
+        <h1 className="font-display text-4xl font-semibold mb-6">{t("Check your email")}</h1>
         <div className="card p-6 space-y-3" role="status">
           <p>{t("If {email} has an account, we have sent it a link to choose a new password. The link works for 30 minutes.", { email })}</p>
           <p className="text-neutral-600">{t("Nothing after a few minutes? Look in your spam folder and check the address.")}</p>

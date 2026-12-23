@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import { minutesNowInIndia, todayInIndia } from "../../shared/dates";
+import { PlacePhoto } from "../components/Photo";
 import { Button, Outside, Section } from "../components/ui";
 import { useI18n } from "../i18n";
 import { directions, isPoint } from "../lib/links";
@@ -28,12 +29,13 @@ export default function TodayTab(context: TripContext) {
   const late = next ? now - next.startMinutes : 0;
   const mark = (completed: boolean, id: string) => change(`/stops/${id}`, "PATCH", { completed });
   return (
-    <div className="space-y-5">
+    <div className="max-w-3xl space-y-6">
       <AlertList {...context} />
       <Section title={next ? t("Next stop") : t("All done for today")}>
         {next && (
           <>
-            <p className="font-display text-xl font-semibold">{next.location}</p>
+            <PlacePhoto id={next.placeId} className="w-full h-56 rounded-xl mb-4" />
+            <p className="font-display text-2xl font-semibold text-neutral-900">{next.location}</p>
             <p className="text-neutral-600">{clock(next.startMinutes)} · {duration(next.durationMinutes)}{next.openingHours && ` · ${t("Usually open {hours}", { hours: next.openingHours })}`}</p>
             <div className="flex flex-wrap gap-3 mt-3">
               {isPoint(next) && <Outside href={directions(next, next.transportFromPrevious?.mode)} className="btn btn-primary">{t("Directions")}</Outside>}

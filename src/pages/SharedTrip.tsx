@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { Printer } from "lucide-react";
 import { useParams } from "react-router-dom";
+import { CoverPhoto } from "../components/Photo";
 import { Button, Failure, Loading } from "../components/ui";
 import { useI18n } from "../i18n";
 import { api } from "../lib/api";
@@ -21,9 +22,10 @@ export default function SharedTrip() {
   if (!trip) return <Loading />;
   const place = trip.place?.name ?? trip.destination;
   return (
-    <div className="max-w-3xl mx-auto space-y-6">
+    <div className="max-w-3xl mx-auto space-y-10">
+      <CoverPhoto destination={place} eager className="no-print w-full h-56 sm:h-72 rounded-3xl" />
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h1 className="font-display text-2xl font-semibold">{t("Trip to {place}", { place })}</h1>
+        <h1 className="font-display text-4xl font-semibold">{t("Trip to {place}", { place })}</h1>
         <Button className="no-print" onClick={() => window.print()}><Printer className="w-4 h-4" aria-hidden="true" />{t("Print")}</Button>
       </div>
       {trip.days.map((day) => (

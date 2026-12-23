@@ -1,4 +1,6 @@
 import { useParams, useSearchParams } from "react-router-dom";
+import { CalendarDays, Users } from "lucide-react";
+import { CoverPhoto } from "../components/Photo";
 import { Failure, Loading } from "../components/ui";
 import { msg, useI18n } from "../i18n";
 import BudgetTab from "../trip/BudgetTab";
@@ -34,18 +36,23 @@ export default function TripWorkspace() {
   const context = { trip, savedAt, busy, change, reload, canEdit: trip.role !== "viewer" && !savedAt };
   return (
     <>
-      <div className="mb-4">
-        <h1 className="font-display text-2xl font-semibold">{trip.place?.name ?? trip.destination}</h1>
-        <p className="text-neutral-600">
-          {trip.startDate ? date(trip.startDate) : t("No dates yet")} · {t("{n} days", { n: trip.durationDays })} · {t("{n} people", { n: trip.travelersCount })}
-        </p>
+      <div className="relative rounded-3xl overflow-hidden mb-4 isolate bg-primary-900 print:bg-transparent">
+        <CoverPhoto destination={trip.place?.name ?? trip.destination} eager className="no-print absolute inset-0 w-full h-full -z-20" />
+        <div className="no-print shade absolute inset-0 -z-10" />
+        <div className="on-photo print:text-black pt-28 sm:pt-40 p-5 sm:p-8 print:p-0">
+          <h1 className="on-photo print:text-black font-display text-4xl sm:text-5xl font-semibold">{trip.place?.name ?? trip.destination}</h1>
+          <p className="flex flex-wrap gap-x-5 gap-y-1 mt-2">
+            <span className="flex items-center gap-2"><CalendarDays className="w-4 h-4" aria-hidden="true" />{trip.startDate ? date(trip.startDate) : t("No dates yet")} · {t("{n} days", { n: trip.durationDays })}</span>
+            <span className="flex items-center gap-2"><Users className="w-4 h-4" aria-hidden="true" />{t("{n} people", { n: trip.travelersCount })}</span>
+          </p>
+        </div>
       </div>
       {savedAt && (
         <p className="card p-3 mb-4 bg-warning-50" role="status">
           {t("You are offline. This copy was saved on {time}. You can read it but not change it.", { time: moment(savedAt) })}
         </p>
       )}
-      <nav aria-label={t("Parts of the trip")} className="no-print flex gap-1 overflow-x-auto border-b border-neutral-200 mb-5 -mx-4 px-4">
+      <nav aria-label={t("Parts of the trip")} className="no-print flex gap-1 overflow-x-auto border-b border-neutral-200 mb-6 -mx-4 px-4 md:mx-0 md:px-0">
         {TABS.map(([name, label]) => (
           <button
             key={name}

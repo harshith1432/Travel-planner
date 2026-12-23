@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { ArrowDown, ArrowUp, Lock, MoreHorizontal, Repeat, Unlock } from "lucide-react";
 import type { SwapOption } from "../../server/trips/service";
+import { PlacePhoto } from "../components/Photo";
 import { Button, Check, Field, Loading, Modal, NumberField, Select } from "../components/ui";
 import { PLACE_FACTS } from "../content/messages";
 import { useI18n } from "../i18n";
@@ -17,7 +18,7 @@ export default function StopActions({ stop, day, trip, change, busy }: { stop: S
   const move = (dayNumber: number, to: number) => change(`${url}/move`, "POST", { dayNumber, index: to });
   const icon = "btn btn-ghost btn-sm px-2.5";
   return (
-    <div className="flex flex-wrap mt-2 -ml-2">
+    <div className="flex flex-wrap -ml-2">
       <button type="button" className={icon} disabled={busy} aria-pressed={stop.isLocked} onClick={() => change(url, "PATCH", { isLocked: !stop.isLocked })}>
         {stop.isLocked ? <Unlock className="w-4 h-4" aria-hidden="true" /> : <Lock className="w-4 h-4" aria-hidden="true" />}
         {stop.isLocked ? t("Unlock") : t("Lock")}
@@ -54,16 +55,19 @@ function SwapDialog({ stop, tripId, busy, change, onClose }: { stop: Stop; tripI
       {error ? <p role="alert">{t(error)}</p> : !options ? <Loading /> : !options.length ? <p>{t("There is nothing left on our list to swap with.")}</p> : (
         <ul className="space-y-2">
           {options.map((o) => (
-            <li key={o.placeId} className="border border-neutral-200 rounded-xl p-3">
-              <p className="font-semibold">{o.name}</p>
-              <p className="text-sm text-neutral-600">
-                {t("{n} km away", { n: o.distanceKm })}
-                {" · "}
-                {o.costChange === null ? t("price not known") : o.costChange === 0 ? t("same cost") : o.costChange > 0 ? t("{amount} more", { amount: rupees(o.costChange) }) : t("{amount} less", { amount: rupees(-o.costChange) })}
-                {o.minutesChange !== 0 && ` · ${o.minutesChange > 0 ? t("day ends {time} later", { time: duration(o.minutesChange) }) : t("day ends {time} earlier", { time: duration(-o.minutesChange) })}`}
-              </p>
-              {o.problems > 0 && <p className="text-sm text-danger-600">{t("This would cause a problem in the plan.")}</p>}
-              <Button small className="mt-2" busy={busy} onClick={async () => (await change(`/stops/${stop.id}/swap`, "POST", { placeId: o.placeId })) && onClose()}>{t("Use this instead")}</Button>
+            <li key={o.placeId} className="border border-neutral-200 rounded-xl p-3 flex gap-3">
+              <PlacePhoto id={o.placeId} className="w-24 h-24 rounded-lg flex-shrink-0" />
+              <div className="min-w-0">
+                <p className="font-semibold">{o.name}</p>
+                <p className="text-sm text-neutral-600">
+                  {t("{n} km away", { n: o.distanceKm })}
+                  {" · "}
+                  {o.costChange === null ? t("price not known") : o.costChange === 0 ? t("same cost") : o.costChange > 0 ? t("{amount} more", { amount: rupees(o.costChange) }) : t("{amount} less", { amount: rupees(-o.costChange) })}
+                  {o.minutesChange !== 0 && ` · ${o.minutesChange > 0 ? t("day ends {time} later", { time: duration(o.minutesChange) }) : t("day ends {time} earlier", { time: duration(-o.minutesChange) })}`}
+                </p>
+                {o.problems > 0 && <p className="text-sm text-danger-600">{t("This would cause a problem in the plan.")}</p>}
+                <Button small className="mt-2" busy={busy} onClick={async () => (await change(`/stops/${stop.id}/swap`, "POST", { placeId: o.placeId })) && onClose()}>{t("Use this instead")}</Button>
+              </div>
             </li>
           ))}
         </ul>
