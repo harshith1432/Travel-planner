@@ -1,7 +1,7 @@
 import { useEffect, useState } from "react";
 import { CircleHelp, Compass, Map, Plus } from "lucide-react";
 import { Link, NavLink, useLocation } from "react-router-dom";
-import { useAuth } from "../context/AuthContext";
+import { remembered, useAuth } from "../context/AuthContext";
 import { useI18n } from "../i18n";
 
 /** The bar at the top. It lies clear on the landing page's photo, and turns white once people scroll. */
@@ -18,6 +18,8 @@ export default function Header() {
   }, []);
 
   const isLanding = pathname === "/";
+  // The server can take a minute to wake up. New visitors see "Sign in" at once; only people who were signed in wait for the answer.
+  const isSignedOut = !user && !(loading && remembered());
   const clear = isLanding && !scrolled;
   // Those two pages are already about starting a trip.
   const offersTrip = user && pathname !== "/dashboard" && pathname !== "/trips/new";
@@ -48,7 +50,7 @@ export default function Header() {
               {[...user.name][0]?.toLocaleUpperCase()}
             </NavLink>
           )}
-          {!user && !loading && (
+          {isSignedOut && (
             <>
               <NavLink to="/login" className={(state) => `${link(state)} max-md:hidden`}>{t("Sign in")}</NavLink>
               <Link to="/signup" className={`btn rounded-full min-h-11 ml-2 max-md:hidden ${clear ? "btn-secondary" : "btn-primary"}`}>{t("Create an account")}</Link>

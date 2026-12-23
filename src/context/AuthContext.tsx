@@ -26,7 +26,8 @@ interface AuthContextValue {
 const AuthContext = createContext<AuthContextValue | undefined>(undefined);
 const KEY = "user";
 
-const remembered = (): AuthUser | null => {
+/** Who was last signed in on this device, if they did not sign out. */
+export const remembered = (): AuthUser | null => {
   try {
     return JSON.parse(localStorage.getItem(KEY) ?? "null");
   } catch {
