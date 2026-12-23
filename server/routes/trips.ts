@@ -115,7 +115,9 @@ const settingsSchema = z
 
 router.patch("/:id", requireTrip("editor"), async (req: TripRequest, res) => {
   const { comfort, stay, ...fields } = parse(settingsSchema, req.body);
-  await edit(req.trip!.id, "Trip settings changed", async (db) => {
+  await edit(req.trip!.id, "Trip settings changed", async (db, { inputs }) => {
+    // Others do not see the owner's allergies and reminders, so their form must not erase them.
+    if (comfort && req.member!.role !== "owner") Object.assign(comfort, { allergies: inputs.comfort.allergies, reminders: inputs.comfort.reminders });
     await db.trip.update({
       where: { id: req.trip!.id },
       data: {

@@ -145,8 +145,7 @@ router.post("/:id/savings", canEdit, async (req: TripRequest, res) => {
 // ---------------------------------------------------------------- weather and warnings
 
 router.post("/:id/weather", requireTrip("viewer"), async (req: TripRequest, res) => {
-  const updated = await refreshWeather(req.trip!.id);
-  res.json({ ...(await reply(req)), updated });
+  res.json({ updated: await refreshWeather(req.trip!.id) });
 });
 
 router.post("/:id/alerts/:alertId/:action(accept|dismiss)", canEdit, async (req: TripRequest, res) => {

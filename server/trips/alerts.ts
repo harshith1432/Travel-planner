@@ -1,3 +1,4 @@
+import type { Prisma } from "@prisma/client";
 import { prisma, fromJson, toJson } from "../db.js";
 import { addDays, daysBetween, todayInIndia } from "../../shared/dates.js";
 import { findCurated, normaliseName } from "../places/index.js";
@@ -104,11 +105,19 @@ async function fetchWarnings(destination: string): Promise<OfficialWarning[]> {
   return Promise.all(items.map(async ({ id, title }) => readWarning(await fetchText(SACHET_ALERT + id), id, title)));
 }
 
-export async function writeWeatherAlerts(loaded: LoadedTrip, days: DayWeather[], fetchedAt: Date): Promise<void> {
+async function writeWeatherAlerts(tripId: string, days: DayWeather[], fetchedAt: Date): Promise<void> {
+  await prisma.$transaction(async (db) => {
+    // One at a time per trip, so two people opening it together do not get every warning twice.
+    await db.$queryRaw`SELECT id FROM "Trip" WHERE id = ${tripId} FOR UPDATE`;
+    await replaceWeatherAlerts(db, await loadTrip(tripId, db), days, fetchedAt);
+  }, { timeout: 20_000 });
+}
+
+async function replaceWeatherAlerts(db: Prisma.TransactionClient, loaded: LoadedTrip, days: DayWeather[], fetchedAt: Date): Promise<void> {
   const { trip } = loaded;
-  const dismissed = new Set((await prisma.alert.findMany({ where: { tripId: trip.id, isApplied: true }, select: { externalId: true } })).map((a) => a.externalId));
+  const dismissed = new Set((await db.alert.findMany({ where: { tripId: trip.id, isApplied: true }, select: { externalId: true } })).map((a) => a.externalId));
   // Old warnings go first, so a passed storm cannot look current.
-  await prisma.alert.deleteMany({ where: { tripId: trip.id, isApplied: false, type: "Weather" } });
+  await db.alert.deleteMany({ where: { tripId: trip.id, isApplied: false, type: "Weather" } });
   for (const day of loaded.days) {
     const date = addDays(trip.startDate!, day.dayNumber - 1);
     const weather = days.find((d) => d.date === date);
@@ -118,7 +127,7 @@ export async function writeWeatherAlerts(loaded: LoadedTrip, days: DayWeather[],
       const externalId = `weather:${date}:${hazard}:${stop.id}`;
       if (dismissed.has(externalId)) continue;
       const [option] = stop.isLocked ? [] : swapOptions(loaded, stop.id, 1, (p) => p.indoor);
-      await prisma.alert.create({
+      await db.alert.create({
         data: {
           tripId: trip.id, type: "Weather", severity: hazard === "storm" ? "Warning" : "Info", message: hazard, affectedActivityId: stop.id, suggestedAlternative: stop.location,
           alternativePlaceId: option && !option.problems ? option.placeId : null, source: "Open-Meteo", sourceUrl: "https://open-meteo.com/", dayNumber: day.dayNumber,
@@ -160,14 +169,14 @@ export async function refreshWeather(tripId: string): Promise<boolean> {
   }
   if (isFresh) {
     // The plan may have changed since the last forecast.
-    await writeWeatherAlerts(loaded, previous.days, new Date(previous.fetchedAt));
+    await writeWeatherAlerts(tripId, previous.days, new Date(previous.fetchedAt));
     return true;
   }
   try {
     const fetchedAt = new Date();
     const days = (await fetchForecast(frame.center.lat, frame.center.lon)).filter((d) => d.date >= trip.startDate! && d.date <= lastDay);
     await prisma.trip.update({ where: { id: tripId }, data: { weatherJson: toJson({ fetchedAt: fetchedAt.toISOString(), source: "Open-Meteo", sourceUrl: "https://open-meteo.com/", days } satisfies TripWeather) } });
-    await writeWeatherAlerts(loaded, days, fetchedAt);
+    await writeWeatherAlerts(tripId, days, fetchedAt);
     return true;
   } catch (err) {
     console.error("[alerts] The forecast is unavailable:", err);

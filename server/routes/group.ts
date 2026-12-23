@@ -18,6 +18,9 @@ const prefsSchema = z
     pace: z.enum(["Relaxed", "Moderate", "Packed"]),
     /** The most this person wants to spend, in rupees. Never shown to anyone else. */
     maxBudget: z.number().min(0).max(10_000_000).nullable(),
+    avoidStairs: z.boolean(),
+    /** One place this person really wants to see. */
+    mustSee: z.string().trim().max(80),
   })
   .strict();
 type Prefs = z.infer<typeof prefsSchema>;
@@ -117,15 +120,23 @@ router.put("/:id/preferences", requireTrip("viewer"), async (req: TripRequest, r
   res.json(await groupOf(req));
 });
 
-/** Puts the group's shared interests, and its slowest pace, into the trip settings. */
+/** Puts everyone's wishes into the trip settings: all interests, the slowest pace and the strictest need. */
 router.post("/:id/preferences/apply", requireTrip("editor"), async (req: TripRequest, res) => {
   const { summary } = await groupOf(req);
   if (!summary.answered) throw new HttpError(409, "Nobody has answered yet.");
   const members = await prisma.tripMember.findMany({ where: { tripId: req.trip!.id, leftAt: null } });
-  const paces = members.flatMap((m) => fromJson<Prefs | null>(m.prefsJson, null)?.pace ?? []);
-  const pace = (["Relaxed", "Moderate", "Packed"] as const).find((p) => paces.includes(p))!;
-  await edit(req.trip!.id, "Group wishes used", (db) =>
-    db.trip.update({ where: { id: req.trip!.id }, data: { pace, interestsJson: toJson(summary.interests.map((i) => i.name)) } })
+  const answers = members.flatMap((m) => fromJson<Prefs | null>(m.prefsJson, null) ?? []);
+  const pace = (["Relaxed", "Moderate", "Packed"] as const).find((p) => answers.some((a) => a.pace === p))!;
+  await edit(req.trip!.id, "Group wishes used", (db, { inputs }) =>
+    db.trip.update({
+      where: { id: req.trip!.id },
+      data: {
+        pace,
+        interestsJson: toJson(summary.interests.map((i) => i.name)),
+        niceToSeeJson: toJson([...new Set([...inputs.niceToSee, ...answers.map((a) => a.mustSee).filter(Boolean)])].slice(0, 20)),
+        comfortJson: toJson({ ...inputs.comfort, avoidStairs: inputs.comfort.avoidStairs || answers.some((a) => a.avoidStairs) }),
+      },
+    })
   );
   res.json({ status: "success" });
 });

@@ -9,8 +9,9 @@ import { distanceBetween, frameFor, sightsPerDay, styleFor } from "../planning/i
 import { arrangeDay, dayContext, isBreak, isMeal, stopFromPlace, timeDay, type Stop, type TripFrame } from "../planning/schedule.js";
 import type { GeneratedPlan, PlanActivity, PlanDay, PlanningInputs, PlanStay, PlanType, StayTier } from "../planning/types.js";
 import { checkPlan, type CheckedActivity, type Issue } from "../planning/validate.js";
+import type { TripWeather } from "./alerts.js";
 import { HttpError } from "../validate.js";
-import { activeLeg, comfortOf, inputsFromTrip } from "./inputs.js";
+import { activeLeg, comfortOf, inputsFromTrip, type LegTimes } from "./inputs.js";
 
 type Db = Prisma.TransactionClient;
 type DayRow = Day & { activities: Activity[] };
@@ -111,7 +112,7 @@ export async function writePlan(db: Db, tripId: string, plan: GeneratedPlan, sou
 
 const SNAPSHOT_FIELDS = [
   "planType", "planName", "planSource", "hotelOptionsJson", "prosJson", "consJson", "alternativePlansJson", "startDate", "durationDays", "travelersCount",
-  "roomsCount", "totalBudget", "hasStay", "comfortJson", "pace", "wakeTimePreference", "mustSeeJson", "arrivalTime", "departureTime",
+  "roomsCount", "totalBudget", "hasStay", "comfortJson", "pace", "wakeTimePreference", "interestsJson", "mustSeeJson", "niceToSeeJson", "arrivalTime", "departureTime",
 ] as const;
 const KEEP_REVISIONS = 20;
 
@@ -458,8 +459,10 @@ function serializeActivity(row: Activity, places: Map<string, PlaceRecord>) {
 
 function serializeLeg(leg: IntercityLeg) {
   const { backupJson, tripId: _tripId, ...rest } = leg;
-  return { ...rest, backup: fromJson(backupJson, null) };
+  return { ...rest, backup: fromJson<LegTimes | null>(backupJson, null) };
 }
+
+const NO_HEALTH_DETAILS = { allergies: "", reminders: [] as string[] };
 
 /** Everything a trip member sees. */
 export async function serializeTrip(id: string, role: string) {
@@ -485,13 +488,15 @@ export async function serializeTrip(id: string, role: string) {
     totalBudget: trip.totalBudget,
     hasStay: trip.hasStay,
     travelStyle: inputs.travelStyle,
+    interests: inputs.interests,
     pace: inputs.pace,
     wakeTimePreference: inputs.wakeTimePreference,
     arrivalTime: trip.arrivalTime,
     departureTime: trip.departureTime,
     mustSee: inputs.mustSee,
     safetyFlag: trip.safetyFlag,
-    comfort: comfortOf(trip),
+    // Health details stay with the person who typed them in.
+    comfort: role === "owner" ? comfortOf(trip) : { ...comfortOf(trip), ...NO_HEALTH_DETAILS },
     planType: trip.planType,
     planName: trip.planName,
     planSource: trip.planSource,
@@ -503,7 +508,7 @@ export async function serializeTrip(id: string, role: string) {
     savings: savingsOf(loaded),
     issues: issuesOf(loaded, costs),
     undoLabel: revision?.label ?? null,
-    weather: fromJson(trip.weatherJson, null),
+    weather: fromJson<TripWeather | null>(trip.weatherJson, null),
     legs: legs.map(serializeLeg),
     alternativePlans: alternatives.map((plan) => ({
       planType: plan.planType, planName: plan.planName, estimatedTotalCost: plan.estimatedTotalCost, attractionsCount: plan.attractionsCount, walkingDistanceKm: plan.walkingDistanceKm,

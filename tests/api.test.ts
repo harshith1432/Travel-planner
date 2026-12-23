@@ -191,13 +191,16 @@ describe.skipIf(!enabled)("API", () => {
   it("warns about a storm, offers an indoor place and never invents weather", async () => {
     const agent = await signUp("Asha");
     const trip = await makeTrip(agent, { startDate: addDays(todayInIndia(), 1) });
-    const down = (await agent.post(`/api/trips/${trip.id}/weather`).expect(200)).body;
-    expect(down).toMatchObject({ updated: false, trip: { weather: null, alerts: [] } });
+    const refresh = async () => {
+      const { updated } = (await agent.post(`/api/trips/${trip.id}/weather`).expect(200)).body;
+      return { updated, ...(await agent.get(`/api/trips/${trip.id}`).expect(200)).body };
+    };
+    expect(await refresh()).toMatchObject({ updated: false, trip: { weather: null, alerts: [] } });
 
     const time = [0, 1, 2, 3, 4].map((n) => addDays(todayInIndia(), n));
     const daily = { time, weather_code: time.map(() => 95), temperature_2m_max: time.map(() => 30), temperature_2m_min: time.map(() => 20), precipitation_sum: time.map(() => 60) };
     vi.mocked(fetch).mockResolvedValueOnce(Response.json({ daily }));
-    const { updated, trip: warned } = (await agent.post(`/api/trips/${trip.id}/weather`).expect(200)).body;
+    const { updated, trip: warned } = await refresh();
     expect(updated).toBe(true);
     expect(warned.weather.days).toHaveLength(3);
     const alert = warned.alerts.find((a: any) => a.alternativePlaceId);
@@ -234,12 +237,12 @@ describe.skipIf(!enabled)("API", () => {
     await ravi.delete(url).expect(403);
     expect((await ravi.get("/api/trips").expect(200)).body.trips).toMatchObject([{ id: trip.id, isOwner: false }]);
 
-    await ravi.put(`${url}/preferences`).send({ interests: ["Nature", "Temples"], pace: "Relaxed", maxBudget: 1234 }).expect(200);
-    const seen = (await owner.put(`${url}/preferences`).send({ interests: ["Nature"], pace: "Packed", maxBudget: null }).expect(200)).body;
+    await ravi.put(`${url}/preferences`).send({ interests: ["Nature", "Temples"], pace: "Relaxed", maxBudget: 1234, avoidStairs: true, mustSee: "Lotus Temple" }).expect(200);
+    const seen = (await owner.put(`${url}/preferences`).send({ interests: ["Nature"], pace: "Packed", maxBudget: null, avoidStairs: false, mustSee: "" }).expect(200)).body;
     expect(JSON.stringify(seen)).not.toContain("1234");
     expect(seen.summary).toMatchObject({ answered: 2, fitsBudget: null, interests: [{ name: "Nature", votes: 2 }, { name: "Temples", votes: 1 }] });
     await owner.post(`${url}/preferences/apply`).expect(200);
-    expect((await owner.get(url)).body.trip.pace).toBe("Relaxed");
+    expect((await owner.get(url)).body.trip).toMatchObject({ pace: "Relaxed", comfort: { avoidStairs: true } });
 
     const poll = (await owner.post(`${url}/polls`).send({ question: "Train or bus?", options: ["Train", "Bus"] }).expect(201)).body.polls[0];
     await ravi.put(`${url}/polls/${poll.id}/vote`).send({ option: 1 }).expect(200);
@@ -248,6 +251,18 @@ describe.skipIf(!enabled)("API", () => {
 
     await owner.delete(`${url}/members/${guest.id}`).expect(200);
     await ravi.get(url).expect(404);
+  });
+
+  it("keeps the owner's health details from the group", async () => {
+    const owner = await signUp("Asha");
+    const trip = await makeTrip(owner, { comfort: { allergies: "peanuts", reminders: ["08:00"] } });
+    const token = (await owner.post(`/api/trips/${trip.id}/links`).send({ kind: "invite", role: "editor" })).body.links[0].token;
+    const ravi = await signUp("Ravi");
+    await ravi.post(`/api/public/invites/${token}/join`).send({}).expect(200);
+    const { body } = await ravi.get(`/api/trips/${trip.id}`).expect(200);
+    expect(JSON.stringify(body)).not.toContain("peanuts");
+    await ravi.patch(`/api/trips/${trip.id}`).send({ comfort: { ...body.trip.comfort, avoidStairs: true } }).expect(200);
+    expect((await owner.get(`/api/trips/${trip.id}`)).body.trip.comfort).toMatchObject({ allergies: "peanuts", reminders: ["08:00"], avoidStairs: true });
   });
 
   it("splits costs to the paisa, stores a repeated request once and settles to zero", async () => {
