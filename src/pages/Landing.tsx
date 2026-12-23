@@ -52,9 +52,11 @@ export default function Landing() {
 
   return (
     <>
-      <section className="relative isolate bg-primary-950 flex items-end min-h-[min(44rem,calc(100svh-4rem))]">
+      <section className="relative isolate bg-primary-950 flex items-end min-h-[min(48rem,100svh)]">
         <CoverPhoto destination="Jaipur" eager className="absolute inset-0 w-full h-full -z-20" />
         <div className="shade absolute inset-0 -z-10" />
+        {/* Keeps the menu readable against the sky. */}
+        <div className="absolute inset-x-0 top-0 h-48 -z-10 bg-gradient-to-b from-primary-950/80 to-transparent" />
         <div className="container-page on-photo pt-40 pb-12 sm:pb-20">
           <h1 className="on-photo font-display text-fluid-3xl font-semibold leading-none max-w-4xl text-balance">{t("Plan a trip in India that fits your days and your budget")}</h1>
           <p className="text-lg sm:text-xl mt-5 max-w-2xl">{t("Tell us where, when and how much. You get a day-by-day plan that you can change, share and take with you.")}</p>
@@ -67,7 +69,7 @@ export default function Landing() {
         </div>
       </section>
 
-      <section className="container-page py-16 sm:py-24">
+      <section id="destinations" className="container-page py-16 sm:py-24">
         <h2 className="font-display text-fluid-2xl font-semibold text-balance">{t("Start with a place you love")}</h2>
         <p className="text-lg text-neutral-600 mt-2 mb-8 max-w-2xl">{t("Plans with photos of {places} places in {n} destinations.", { places: PLACES, n: DESTINATIONS.length })}</p>
         <ul className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-5">
@@ -86,7 +88,7 @@ export default function Landing() {
         </ul>
       </section>
 
-      <section className="bg-primary-50">
+      <section id="how" className="bg-primary-50">
         <div className="container-page py-16 sm:py-24">
           <h2 className="font-display text-fluid-2xl font-semibold mb-10">{t("How to use it")}</h2>
           <ol className="grid md:grid-cols-3 gap-10">

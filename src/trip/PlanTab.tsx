@@ -57,7 +57,7 @@ export default function PlanTab(context: TripContext) {
       <AlertList {...context} />
 
       <div className="grid gap-8 lg:grid-cols-[minmax(0,1fr)_24rem] items-start">
-        <aside className="no-print space-y-4 lg:order-2 lg:sticky lg:top-20">
+        <aside className="no-print space-y-4 lg:order-2 lg:sticky lg:top-24">
           <Issues issues={trip.issues} />
           <section className="space-y-2">
             {trip.days.length > 1 && (
