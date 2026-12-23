@@ -20,7 +20,7 @@ that you can change, share, print and use without a signal.
 | **Warnings** | Weather for your outdoor stops, with an indoor swap where there is one. Nothing changes until you agree. |
 | **Guide** | Holidays, advice for five pilgrimage places, and Hindi phrase cards with sound. |
 | **Safety** | 112 and other helplines, your own contacts, a message with your location, and check-ins by email. |
-| **Trip pack** | Read-only link, print page, calendar file, and offline use on your phone. |
+| **Trip pack** | Read-only link, print page, Google Calendar links, calendar file, and offline use on your phone. |
 | **Your data** | Download everything stored about you as a PDF, or delete your account. |
 
 The screens are in English and Hindi.
@@ -61,7 +61,7 @@ optional:
 | Setting | Without it |
 |---|---|
 | `GEMINI_API_KEY` | Fixed rules choose the places and read your sentence. All features still work. |
-| `SMTP_URL`, `MAIL_FROM`, `PUBLIC_URL` | Check-in emails are hidden. |
+| `SMTP_URL`, `MAIL_FROM`, `PUBLIC_URL` | Password reset and check-in emails are off. |
 | `SACHET_ENABLED` | Only weather warnings are shown, no official ones. |
 | `VITE_TILE_URL` | Map pictures come from the public OpenStreetMap server. |
 
@@ -139,9 +139,16 @@ You can also run both on one server with `npm run build` and `npm start`.
 The tables are updated with `prisma db push`, so a change to `prisma/schema.prisma` must only add
 things. Removing or renaming a column stops the deploy, because it would lose data.
 
-### Check-in emails
+### Emails
 
-Set `SMTP_URL`, `MAIL_FROM` and `PUBLIC_URL`. The server looks for late check-ins once a minute, but
+Password reset links and check-ins need `SMTP_URL`, `MAIL_FROM` and `PUBLIC_URL`. Without them the
+"Forgot your password?" page says that the site cannot send emails yet.
+
+Render's free plan [blocks the usual mail ports](https://render.com/articles/can-i-send-email-over-smtp-from-render)
+25, 465 and 587, so pick a mail service that also offers another port, such as 2525. Write an `@` inside
+the user name as `%40`: `smtp://me%40example.com:key@smtp.example.com:2525?requireTLS=true`.
+
+For check-ins, the server looks for late ones once a minute, but
 **Render's free plan puts the server to sleep, and then no email is sent.** Use a paid plan, or let an
 outside scheduler call this every few minutes:
 

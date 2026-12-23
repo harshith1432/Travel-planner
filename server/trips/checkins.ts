@@ -1,19 +1,12 @@
-import nodemailer from "nodemailer";
 import { prisma } from "../db.js";
 import { PUBLIC_URL } from "../env.js";
+import { mailEnabled, sendMail } from "../mail.js";
 
-/**
- * "Tell someone if I do not check in." It needs an email server (SMTP_URL, MAIL_FROM) and
- * the site's address (PUBLIC_URL); without all three the feature is off and says so.
- */
-export const checkInsEnabled = () => Boolean(process.env.SMTP_URL && process.env.MAIL_FROM && PUBLIC_URL);
+/** "Tell someone if I do not check in." Without email the feature is off and says so. */
+export const checkInsEnabled = mailEnabled;
 
 const GRACE_MS = 10 * 60 * 1000;
 const EVERY_MS = 60 * 1000;
-
-async function sendMail(to: string, subject: string, text: string): Promise<void> {
-  await nodemailer.createTransport(process.env.SMTP_URL).sendMail({ from: process.env.MAIL_FROM, to: { name: "", address: to }, subject, text });
-}
 
 const inIndia = (date: Date) => date.toLocaleString("en-IN", { timeZone: "Asia/Kolkata", dateStyle: "medium", timeStyle: "short" }) + " (India time)";
 /** Names go into an email subject, so they must stay on one line. */

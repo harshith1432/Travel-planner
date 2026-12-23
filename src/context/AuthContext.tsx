@@ -15,6 +15,8 @@ interface AuthContextValue {
   loading: boolean;
   login: (email: string, password: string) => Promise<void>;
   signup: (name: string, email: string, password: string) => Promise<void>;
+  /** Sets a new password with the token of an emailed link, and signs in. */
+  resetPassword: (token: string, password: string) => Promise<void>;
   logout: () => Promise<void>;
   updateUser: (changes: Partial<Pick<AuthUser, "name" | "language">>) => Promise<void>;
   /** Forgets the user and everything saved on this device. */
@@ -72,13 +74,14 @@ export function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = async (email: string, password: string) => keep((await api<{ user: AuthUser }>("/auth/login", "POST", { email, password })).user);
   const signup = async (name: string, email: string, password: string) => keep((await api<{ user: AuthUser }>("/auth/signup", "POST", { name, email, password, language })).user);
+  const resetPassword = async (token: string, password: string) => keep((await api<{ user: AuthUser }>("/auth/reset-password", "POST", { token, password })).user);
   const logout = async () => {
     await api("/auth/logout", "POST");
     await forget();
   };
   const updateUser: AuthContextValue["updateUser"] = async (changes) => keep((await api<{ user: AuthUser }>("/account", "PATCH", changes)).user);
 
-  return <AuthContext.Provider value={{ user, loading, login, signup, logout, updateUser, forget }}>{children}</AuthContext.Provider>;
+  return <AuthContext.Provider value={{ user, loading, login, signup, resetPassword, logout, updateUser, forget }}>{children}</AuthContext.Provider>;
 }
 
 export function useAuth(): AuthContextValue {
