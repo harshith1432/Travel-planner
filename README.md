@@ -142,6 +142,10 @@ things. Removing or renaming a column stops the deploy, because it would lose da
 Password reset links and check-ins need `SMTP_URL`, `MAIL_FROM` and `PUBLIC_URL`. Without them the
 "Forgot your password?" page says that the site cannot send emails yet.
 
+Render's free plan [blocks the usual mail ports](https://render.com/articles/can-i-send-email-over-smtp-from-render)
+25, 465 and 587, so pick a mail service that also offers another port, such as 2525. Write an `@` inside
+the user name as `%40`: `smtp://me%40example.com:key@smtp.example.com:2525?requireTLS=true`.
+
 For check-ins, the server looks for late ones once a minute, but
 **Render's free plan puts the server to sleep, and then no email is sent.** Use a paid plan, or let an
 outside scheduler call this every few minutes:
