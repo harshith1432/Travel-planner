@@ -12,6 +12,7 @@ import { haversineKm, parseOpeningHours } from "../server/planning/geo.js";
 import { costsFor, generateAllPlans, type PlanningInputs } from "../server/planning/index.js";
 import { DEFAULT_COMFORT } from "../server/planning/types.js";
 import { checkPlan } from "../server/planning/validate.js";
+import { matchFeed } from "../server/trips/alerts.js";
 
 const request = (changes: Partial<PlanningInputs> = {}): PlanningInputs => ({
   currentLocation: "Delhi", destination: "Jaipur", budget: 20000, durationDays: 3, startDate: "2027-01-08", travelersCount: 2, roomsCount: 1, hasStay: false,
@@ -159,5 +160,17 @@ describe("feasibility", () => {
     expect(checkFeasibility({ ...inputs, durationDays: Number(shorten!.values.days) }, jaipur).possible).toBe(true);
     const raise = suggestions.find((s) => s.code === "RAISE_BUDGET")!;
     expect(checkFeasibility({ ...inputs, budget: Number(raise.values.amount) }, jaipur).possible).toBe(true);
+  });
+});
+
+describe("official warnings", () => {
+  const link = "https://sachet.ndma.gov.in/cap_public_website/FetchXMLFile?identifier=17979";
+  const title = "Dense Fog over Amritsar, Moga in next 3 hours.";
+  it.each([
+    ["feed", `<item><title>${title}</title><link>${link}</link></item>`],
+    ["web page", `<dd>\n<a href="${link}">${title}</a>\n</dd>`],
+  ])("reads the %s form", (_form, text) => {
+    expect(matchFeed(text, ["amritsar"])).toEqual([{ id: "17979", title }]);
+    expect(matchFeed(text, ["puri"])).toEqual([]);
   });
 });

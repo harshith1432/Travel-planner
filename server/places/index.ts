@@ -77,7 +77,7 @@ export async function getDestination(name: string): Promise<DestinationData | nu
     if (fresh) await store(key, fresh);
     return fresh ?? stored?.data ?? null;
   } catch (err) {
-    console.error(`[places] Could not look up "${name}":`, err);
+    console.error("[places] Could not look up a destination:", key, err);
     return stored?.data ?? null;
   }
 }

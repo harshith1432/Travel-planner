@@ -253,6 +253,13 @@ describe.skipIf(!enabled)("API", () => {
     await ravi.get(url).expect(404);
   });
 
+  it("refuses changes sent by another website's page", async () => {
+    const owner = await signUp("Asha");
+    const trip = await makeTrip(owner);
+    await owner.delete(`/api/trips/${trip.id}`).set("Sec-Fetch-Site", "cross-site").expect(403);
+    await owner.delete(`/api/trips/${trip.id}`).set("Sec-Fetch-Site", "same-origin").expect(200);
+  });
+
   it("keeps the owner's health details from the group", async () => {
     const owner = await signUp("Asha");
     const trip = await makeTrip(owner, { comfort: { allergies: "peanuts", reminders: ["08:00"] } });

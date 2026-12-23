@@ -82,9 +82,13 @@ export interface OfficialWarning {
 
 /** Feed items whose text names the destination. */
 export function matchFeed(rss: string, names: string[]): { id: string; title: string }[] {
-  return [...rss.matchAll(/<item\b[\s\S]*?<\/item>/g)].flatMap(([item]) => {
-    const title = xmlText(item, "title");
-    const id = xmlText(item, "link").match(/identifier=([\w.-]+)/)?.[1];
+  // The address ends in .xml, but on 23 December 2026 it answered with a web page of links.
+  const items = [
+    ...[...rss.matchAll(/<item\b[\s\S]*?<\/item>/g)].map(([item]) => ({ title: xmlText(item, "title"), link: xmlText(item, "link") })),
+    ...[...rss.matchAll(/<a href="([^"]*)">([^<]*)<\/a>/g)].map(([, link, title]) => ({ title: title.trim(), link })),
+  ];
+  return items.flatMap(({ title, link }) => {
+    const id = link.match(/identifier=([\w.-]+)/)?.[1];
     const words = ` ${normaliseName(title)} `;
     return id && names.some((name) => words.includes(` ${name} `)) ? [{ id, title }] : [];
   });

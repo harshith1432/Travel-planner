@@ -33,6 +33,12 @@ export function createApp() {
       res.setHeader("Access-Control-Allow-Headers", "Content-Type");
     }
     if (req.method === "OPTIONS") return res.sendStatus(204);
+    // The session cookie is SameSite=Lax. This also stops other sites' pages in browsers that say
+    // where a request came from.
+    const changesData = req.method !== "GET" && req.method !== "HEAD";
+    if (changesData && req.headers["sec-fetch-site"] === "cross-site" && !(origin && allowedOrigins.includes(origin))) {
+      return res.status(403).json({ error: "This request came from another website." });
+    }
     next();
   });
 

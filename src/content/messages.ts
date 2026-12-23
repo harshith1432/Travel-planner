@@ -67,7 +67,7 @@ export const PACES = [["Relaxed", msg("Relaxed")], ["Moderate", msg("Normal")], 
 export const WAKE_TIMES = [["Early", msg("Early (about 7 AM)")], ["Standard", msg("Normal (about 8:30 AM)")], ["Late", msg("Late (about 10 AM)")]] as const;
 export const DIETS = [["Any", msg("No food rules")], ["Vegetarian", msg("Vegetarian")], ["Vegan", msg("Vegan")], ["Jain", msg("Jain")], ["Halal", msg("Halal")]] as const;
 export const INTERESTS = [
-  ["Nature", msg("Nature")], ["Historical", msg("History")], ["Temples", msg("Temples")], ["Museums", msg("Museums")],
+  ["Nature", msg("Nature")], ["Historical", msg("History")], ["Temples", msg("Places of worship")], ["Museums", msg("Museums")],
   ["Beaches", msg("Beaches")], ["Shopping", msg("Shopping")], ["Photography", msg("Photography")], ["Local life", msg("Local life")],
 ] as const;
 export const EXPENSE_CATEGORIES = [
