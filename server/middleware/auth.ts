@@ -1,8 +1,8 @@
 import type { Request, Response, NextFunction } from "express";
 import crypto from "crypto";
 import jwt from "jsonwebtoken";
+import { JWT_SECRET } from "../env.js";
 
-const JWT_SECRET = process.env.JWT_SECRET || "dev_insecure_fallback_secret";
 export const SESSION_COOKIE = "ts_session";
 
 const COOKIE_KEY = Buffer.from(crypto.hkdfSync("sha256", JWT_SECRET, "", "ts_session cookie encryption", 32));
@@ -51,15 +51,5 @@ export function requireAuth(req: AuthedRequest, res: Response, next: NextFunctio
     next();
   } catch {
     return res.status(401).json({ error: "Session expired or invalid." });
-  }
-}
-
-export function readOptionalAuth(req: AuthedRequest): string | null {
-  const cookie = req.cookies?.[SESSION_COOKIE];
-  if (!cookie) return null;
-  try {
-    return readSession(cookie);
-  } catch {
-    return null;
   }
 }

@@ -37,3 +37,9 @@ export const CREDENTIAL_RATE_LIMIT: Partial<Options> = {
   },
   message: { error: "Too many attempts. Please try again in 15 minutes." },
 };
+
+/** Limit on requests that can call Gemini or look up a new destination. */
+export const AI_RATE_LIMIT: Partial<Options> = {
+  ...API_RATE_LIMIT,
+  limit: 60,
+};
