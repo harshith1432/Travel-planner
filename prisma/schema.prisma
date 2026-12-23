@@ -13,6 +13,7 @@ model User {
   passwordHash       String
   name               String
   verificationStatus String   @default("Unverified")
+  language           String   @default("en")
   createdAt          DateTime @default(now())
 
   trips    Trip[]
@@ -21,12 +22,15 @@ model User {
   matches  Match[]
   messages Message[]
   safety   SafetyProfile?
+
+  memberships TripMember[]
+  checkIns    CheckIn[]
 }
 
 model Trip {
-  id        String @id @default(cuid())
-  userId    String
-  user      User   @relation(fields: [userId], references: [id], onDelete: Cascade)
+  id     String @id @default(cuid())
+  userId String
+  user   User   @relation(fields: [userId], references: [id], onDelete: Cascade)
 
   currentLocation String
   destination     String
@@ -48,6 +52,18 @@ model Trip {
   hotelPreference         String  @default("No Preference")
   transportPreferenceJson String  @default("[]")
   interestsJson           String  @default("[]")
+
+  // "YYYY-MM-DD" in the destination's local calendar; null while undecided.
+  startDate     String?
+  roomsCount    Int     @default(1)
+  hasStay       Boolean @default(false)
+  niceToSeeJson String  @default("[]")
+  comfortJson   String  @default("{}")
+  // Who chose the places: "gemini", "rules" or "legacy" (made before the plan checker).
+  planSource    String  @default("legacy")
+  // Name and centre of the matched destination, or "null" if none was found.
+  placeInfoJson String  @default("null")
+  weatherJson   String  @default("null")
 
   // Active plan summary fields
   planType             String @default("A")
@@ -73,15 +89,23 @@ model Trip {
   bookings Booking[]
   expenses Expense[]
   alerts   Alert[]
+
+  members     TripMember[]
+  shareLinks  ShareLink[]
+  polls       Poll[]
+  settlements Settlement[]
+  legs        IntercityLeg[]
+  revisions   TripRevision[]
+  checkIns    CheckIn[]
 }
 
 model Day {
-  id         String @id @default(cuid())
-  tripId     String
-  trip       Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  dayNumber  Int
-  title      String
-  date       String
+  id        String @id @default(cuid())
+  tripId    String
+  trip      Trip   @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  dayNumber Int
+  title     String
+  date      String
 
   activities Activity[]
 }
@@ -93,7 +117,8 @@ model Activity {
   time                      String
   activity                  String
   location                  String
-  cost                      Float
+  // Rupees per person. Null when the price is not known.
+  cost                      Float?
   duration                  String
   type                      String
   walkingDistanceMeters     Float?
@@ -107,8 +132,19 @@ model Activity {
   warning                   String?
   lat                       Float?
   lon                       Float?
+
+  position        Int       @default(0)
+  startMinutes    Int?
+  durationMinutes Int?
+  completedAt     DateTime?
+  isLocked        Boolean   @default(false)
+  isUserAdded     Boolean   @default(false)
+  // Not a foreign key: places come from both this database and the built-in list.
+  placeId         String?
 }
 
+// No longer written: the app cannot book anything, so travellers mark stops as booked
+// themselves (Activity.bookingStatus). Kept for the same reason as Companion.
 model Booking {
   id              String   @id @default(cuid())
   userId          String
@@ -128,8 +164,9 @@ model Booking {
 
 model Expense {
   id            String   @id @default(cuid())
-  userId        String
-  user          User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  // Who typed it in. Null after that person deletes their account; the group still needs the amount.
+  userId        String?
+  user          User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
   tripId        String
   trip          Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
   title         String
@@ -137,16 +174,24 @@ model Expense {
   category      String
   timestamp     DateTime @default(now())
   paymentMethod String   @default("Cash")
+
+  // Null on expenses recorded before cost splitting existed.
+  paidById String?
+  paidBy   TripMember?    @relation(fields: [paidById], references: [id], onDelete: SetNull)
+  note     String?
+  shares   ExpenseShare[]
 }
 
+// Companion, Match and Message are no longer used. They stay because the deploy runs
+// `prisma db push`, which refuses to drop tables that contain rows.
 model Companion {
-  id                 String  @id @default(cuid())
+  id                 String @id @default(cuid())
   name               String
   age                Int
   gender             String
   avatar             String
-  languagesJson       String @default("[]")
-  interestsJson       String @default("[]")
+  languagesJson      String @default("[]")
+  interestsJson      String @default("[]")
   travelStyle        String
   verificationStatus String
   rating             Float
@@ -157,14 +202,14 @@ model Companion {
 }
 
 model Match {
-  id                 String    @id @default(cuid())
-  userId             String
-  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
-  companionId        String
-  companion          Companion @relation(fields: [companionId], references: [id], onDelete: Cascade)
+  id                  String    @id @default(cuid())
+  userId              String
+  user                User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  companionId         String
+  companion           Companion @relation(fields: [companionId], references: [id], onDelete: Cascade)
   matchPercentage     Int
   sharedInterestsJson String    @default("[]")
-  status             String    @default("none")
+  status              String    @default("none")
 
   @@unique([userId, companionId])
 }
@@ -181,25 +226,195 @@ model Message {
 }
 
 model SafetyProfile {
-  id                 String   @id @default(cuid())
-  userId             String   @unique
-  user               User     @relation(fields: [userId], references: [id], onDelete: Cascade)
-  isSOSActive        Boolean  @default(false)
+  id                 String    @id @default(cuid())
+  userId             String    @unique
+  user               User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  isSOSActive        Boolean   @default(false)
   sosTriggerTime     DateTime?
-  liveLocationShared Boolean  @default(false)
-  nearestSafeZone    String   @default("")
-  contactsJson       String   @default("[]")
+  liveLocationShared Boolean   @default(false)
+  nearestSafeZone    String    @default("")
+  contactsJson       String    @default("[]")
 }
 
 model Alert {
-  id                  String   @id @default(cuid())
-  tripId              String
-  trip                Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
-  type                String
-  severity            String
-  message             String
-  affectedActivityId  String?
+  id                   String   @id @default(cuid())
+  tripId               String
+  trip                 Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  type                 String
+  severity             String
+  message              String
+  affectedActivityId   String?
   suggestedAlternative String?
-  timestamp           DateTime @default(now())
-  isApplied           Boolean  @default(false)
+  timestamp            DateTime @default(now())
+  isApplied            Boolean  @default(false)
+
+  source             String?
+  sourceUrl          String?
+  dayNumber          Int?
+  validFrom          DateTime?
+  validUntil         DateTime?
+  fetchedAt          DateTime?
+  externalId         String?
+  alternativePlaceId String?
+}
+
+// A destination looked up at runtime, and the places found around it.
+model Destination {
+  id        String   @id // normalised name
+  name      String
+  lat       Float
+  lon       Float
+  source    String
+  sourceUrl String?
+  fetchedAt DateTime @default(now())
+  places    Place[]
+}
+
+model Place {
+  id            String      @id
+  destinationId String
+  destination   Destination @relation(fields: [destinationId], references: [id], onDelete: Cascade)
+  dataJson      String
+}
+
+// What travellers report about a place, e.g. step-free entrance or toilets.
+model PlaceFact {
+  id        String   @id @default(cuid())
+  placeId   String
+  userId    String
+  key       String
+  value     String
+  createdAt DateTime @default(now())
+
+  @@unique([placeId, userId, key])
+}
+
+model TripMember {
+  id        String    @id @default(cuid())
+  tripId    String
+  trip      Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  // Null for someone who shares costs but has no account.
+  userId    String?
+  user      User?     @relation(fields: [userId], references: [id], onDelete: SetNull)
+  name      String
+  role      String    @default("editor") // owner | editor | viewer
+  prefsJson String    @default("null")
+  // Set when a member leaves; the row stays so old expenses still add up.
+  leftAt    DateTime?
+  createdAt DateTime  @default(now())
+
+  votes           Vote[]
+  expensesPaid    Expense[]
+  shares          ExpenseShare[]
+  settlementsFrom Settlement[]   @relation("SettlementFrom")
+  settlementsTo   Settlement[]   @relation("SettlementTo")
+
+  @@unique([tripId, userId])
+}
+
+model ShareLink {
+  id        String    @id @default(cuid())
+  tripId    String
+  trip      Trip      @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  token     String    @unique
+  kind      String // view | invite
+  role      String    @default("viewer")
+  expiresAt DateTime
+  revokedAt DateTime?
+  createdAt DateTime  @default(now())
+}
+
+model Poll {
+  id          String   @id @default(cuid())
+  tripId      String
+  trip        Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  question    String
+  optionsJson String
+  isClosed    Boolean  @default(false)
+  createdAt   DateTime @default(now())
+  votes       Vote[]
+}
+
+model Vote {
+  id          String     @id @default(cuid())
+  pollId      String
+  poll        Poll       @relation(fields: [pollId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  optionIndex Int
+
+  @@unique([pollId, memberId])
+}
+
+model ExpenseShare {
+  id          String     @id @default(cuid())
+  expenseId   String
+  expense     Expense    @relation(fields: [expenseId], references: [id], onDelete: Cascade)
+  memberId    String
+  member      TripMember @relation(fields: [memberId], references: [id], onDelete: Cascade)
+  // Paise, so shares always add up exactly.
+  amountPaise Int
+
+  @@unique([expenseId, memberId])
+}
+
+model Settlement {
+  id          String     @id @default(cuid())
+  tripId      String
+  trip        Trip       @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  fromId      String
+  from        TripMember @relation("SettlementFrom", fields: [fromId], references: [id], onDelete: Cascade)
+  toId        String
+  to          TripMember @relation("SettlementTo", fields: [toId], references: [id], onDelete: Cascade)
+  amountPaise Int
+  paidAt      DateTime   @default(now())
+}
+
+model IntercityLeg {
+  id          String  @id @default(cuid())
+  tripId      String
+  trip        Trip    @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  direction   String // outbound | return
+  mode        String // Train | Bus | Flight | Car
+  number      String  @default("")
+  fromPlace   String
+  toPlace     String
+  // Local wall-clock time, "YYYY-MM-DDTHH:MM".
+  departAt    String?
+  arriveAt    String?
+  status      String  @default("planned") // planned | waitlisted | confirmed | failed
+  // For everyone on the trip, not per person.
+  cost        Float   @default(0)
+  decideBy    String? // "YYYY-MM-DD"
+  backupJson  String  @default("null")
+  usingBackup Boolean @default(false)
+}
+
+// A copy of the plan taken before each edit, for undo.
+model TripRevision {
+  id           String   @id @default(cuid())
+  tripId       String
+  trip         Trip     @relation(fields: [tripId], references: [id], onDelete: Cascade)
+  label        String
+  snapshotJson String
+  createdAt    DateTime @default(now())
+}
+
+model CheckIn {
+  id           String    @id @default(cuid())
+  userId       String
+  user         User      @relation(fields: [userId], references: [id], onDelete: Cascade)
+  tripId       String?
+  trip         Trip?     @relation(fields: [tripId], references: [id], onDelete: SetNull)
+  contactName  String
+  contactEmail String
+  // The contact agrees or refuses with this token.
+  contactToken String    @unique
+  status       String    @default("awaiting_contact") // awaiting_contact | active | declined | safe | alerted | cancelled | expired
+  dueAt        DateTime
+  note         String    @default("")
+  lat          Float?
+  lon          Float?
+  createdAt    DateTime  @default(now())
+  alertedAt    DateTime?
 }

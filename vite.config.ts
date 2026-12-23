@@ -1,22 +1,24 @@
-import tailwindcss from '@tailwindcss/vite';
-import react from '@vitejs/plugin-react';
-import path from 'path';
-import {defineConfig} from 'vite';
+import tailwindcss from "@tailwindcss/vite";
+import react from "@vitejs/plugin-react";
+import { createHash } from "crypto";
+import fs from "fs";
+import { defineConfig, type Plugin } from "vite";
 
-export default defineConfig(() => {
+/** Writes sw.js with the list of files this build made, so the whole app works offline. */
+function serviceWorker(): Plugin {
   return {
-    plugins: [react(), tailwindcss()],
-    resolve: {
-      alias: {
-        '@': path.resolve(__dirname, '.'),
-      },
-    },
-    server: {
-      // HMR is disabled in AI Studio via DISABLE_HMR env var.
-      // Do not modifyâfile watching is disabled to prevent flickering during agent edits.
-      hmr: process.env.DISABLE_HMR !== 'true',
-      // Disable file watching when DISABLE_HMR is true to save CPU during agent edits.
-      watch: process.env.DISABLE_HMR === 'true' ? null : {},
+    name: "service-worker",
+    apply: "build",
+    generateBundle(_options, bundle) {
+      // Of the fonts only the Latin one is needed offline; devices have their own Hindi font.
+      const files = Object.keys(bundle).filter((name) => /\.(js|css)$/.test(name) || /-latin-wght.*\.woff2$/.test(name)).map((name) => `/${name}`);
+      const version = createHash("sha256").update(files.join()).digest("hex").slice(0, 12);
+      const source = fs.readFileSync("src/sw.js", "utf8").replace("__VERSION__", version).replace("__FILES__", JSON.stringify(files));
+      this.emitFile({ type: "asset", fileName: "sw.js", source });
     },
   };
+}
+
+export default defineConfig({
+  plugins: [react(), tailwindcss(), serviceWorker()],
 });

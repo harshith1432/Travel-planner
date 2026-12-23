@@ -1,5 +1,6 @@
-import { createContext, useContext, useState, ReactNode, useCallback } from "react";
+import { createContext, useCallback, useContext, useEffect, useRef, useState, type ReactNode } from "react";
 import { X, CheckCircle, AlertCircle, AlertTriangle, Info } from "lucide-react";
+import { useI18n } from "../i18n";
 
 type ToastType = "success" | "error" | "warning" | "info";
 
@@ -59,7 +60,13 @@ export function ToasterProvider({ children }: ToasterProviderProps) {
 }
 
 function ToasterView({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: string) => void }) {
-  if (toasts.length === 0) return null;
+  const { t } = useI18n();
+  const region = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    // Shown again for each message, which puts it above an open dialog.
+    if (region.current?.matches(":popover-open")) region.current.hidePopover();
+    if (toasts.length) region.current?.showPopover?.();
+  }, [toasts]);
 
   const icons = {
     success: CheckCircle,
@@ -69,10 +76,10 @@ function ToasterView({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: s
   };
 
   const colors = {
-    success: "bg-success-50 border-success-200 text-success-700",
-    error: "bg-danger-50 border-danger-200 text-danger-700",
-    warning: "bg-warning-50 border-warning-200 text-warning-700",
-    info: "bg-info-50 border-info-200 text-info-700",
+    success: "bg-success-50 border-success-500 text-neutral-800",
+    error: "bg-danger-50 border-danger-500 text-neutral-800",
+    warning: "bg-warning-50 border-warning-500 text-neutral-800",
+    info: "bg-info-50 border-info-500 text-neutral-800",
   };
 
   const iconColors = {
@@ -83,28 +90,28 @@ function ToasterView({ toasts, onDismiss }: { toasts: Toast[]; onDismiss: (id: s
   };
 
   return (
-    <div className="toast" role="region" aria-live="polite" aria-label="Notifications">
-      {toasts.map((t) => {
-        const Icon = icons[t.type];
+    <div ref={region} popover="manual" className="toast" role="region" aria-live="polite" aria-label={t("Notifications")}>
+      {toasts.map((item) => {
+        const Icon = icons[item.type];
         return (
           <div
-            key={t.id}
-            className={`toast-item ${colors[t.type]} flex items-start gap-3`}
-            role="alert"
+            key={item.id}
+            className={`toast-item ${colors[item.type]} flex items-start gap-3`}
+            role={item.type === "error" ? "alert" : undefined}
           >
-            <div className={`flex-shrink-0 ${iconColors[t.type]}`}>
+            <div className={`flex-shrink-0 ${iconColors[item.type]}`}>
               <Icon className="w-5 h-5 mt-0.5" aria-hidden="true" />
             </div>
             <div className="flex-1 min-w-0">
-              <p className="font-semibold text-sm">{t.title}</p>
-              {t.message && (
-                <p className="text-xs mt-0.5 opacity-90">{t.message}</p>
+              <p className="font-semibold text-sm">{item.title}</p>
+              {item.message && (
+                <p className="text-xs mt-0.5 opacity-90">{item.message}</p>
               )}
             </div>
             <button
-              onClick={() => onDismiss(t.id)}
+              onClick={() => onDismiss(item.id)}
               className="flex-shrink-0 p-1 rounded-lg hover:bg-black/5 transition-colors"
-              aria-label="Dismiss notification"
+              aria-label={t("Close")}
             >
               <X className="w-4 h-4 opacity-50 hover:opacity-100" />
             </button>

@@ -1,3 +1,5 @@
+> **This is an early idea, not a description of the app.** FastAPI, Celery, Qdrant and the agents below were never built. For how the app works today, read [README.md](README.md).
+
 # Travel Saathi AI - Complete Travel Operating System (Travel OS) Architectural Specification
 
 This document provides a highly detailed, production-grade architectural blueprint, database schema, machine learning engine definitions, and agent workflows for **Travel Saathi AI (Travel OS)**. This specifications manual is divided into 10 key phases matching all production-level implementation guidelines, incorporating complete, executable algorithms (no pseudo-code or placeholders) for all optimization agents.

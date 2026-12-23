@@ -1,89 +1,57 @@
 import { Router } from "express";
 import { rateLimit } from "express-rate-limit";
 import bcrypt from "bcryptjs";
+import type { User } from "@prisma/client";
 import { prisma } from "../db.js";
 import { createSessionCookie, requireAuth, SESSION_COOKIE, type AuthedRequest } from "../middleware/auth.js";
 import { API_RATE_LIMIT, CREDENTIAL_RATE_LIMIT } from "../middleware/rateLimit.js";
+import { HttpError, parse, z } from "../validate.js";
 
 const router = Router();
 router.use(rateLimit(API_RATE_LIMIT));
 const credentialLimiter = rateLimit(CREDENTIAL_RATE_LIMIT);
 
-const COOKIE_OPTIONS = {
-  httpOnly: true,
-  sameSite: "lax" as const,
-  secure: process.env.NODE_ENV === "production",
-  maxAge: 30 * 24 * 60 * 60 * 1000,
-};
+export const COOKIE_OPTIONS = { httpOnly: true, sameSite: "lax" as const, secure: process.env.NODE_ENV === "production" };
+export const SESSION_MS = 30 * 24 * 60 * 60 * 1000;
 
-function publicUser(user: { id: string; email: string; name: string; verificationStatus: string }) {
-  return { id: user.id, email: user.email, name: user.name, verificationStatus: user.verificationStatus };
-}
+export const publicUser = (user: User) => ({ id: user.id, email: user.email, name: user.name, language: user.language });
+
+const email = z.string().trim().toLowerCase().pipe(z.email("Enter a valid email address."));
 
 router.post("/signup", credentialLimiter, async (req, res) => {
-  const { name, email, password } = req.body;
-  if (!name || !email || !password) {
-    return res.status(400).json({ error: "Name, email, and password are required." });
-  }
-  if (String(password).length < 8) {
-    return res.status(400).json({ error: "Password must be at least 8 characters." });
-  }
-
-  const normalizedEmail = String(email).trim().toLowerCase();
-  const existing = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-  if (existing) {
-    return res.status(409).json({ error: "An account with this email already exists." });
-  }
-
-  const passwordHash = await bcrypt.hash(password, 10);
-  const user = await prisma.user.create({
-    data: { name, email: normalizedEmail, passwordHash },
-  });
-  await prisma.safetyProfile.create({
-    data: {
-      userId: user.id,
-      contactsJson: JSON.stringify([
-        { name: "National Emergency Help", type: "Emergency Contact", phone: "112", distance: "0.0 km", address: "National Unified Line" },
-        { name: "Women Safety Helpline", type: "Women Safety Helpline", phone: "1091", distance: "0.0 km", address: "Statewide SOS Line" },
-      ]),
-    },
-  });
-
-  const sessionCookie = createSessionCookie(user.id);
-  res.cookie(SESSION_COOKIE, sessionCookie, COOKIE_OPTIONS);
-  res.json({ status: "success", user: publicUser(user) });
+  const body = parse(
+    z.object({
+      name: z.string().trim().min(1, "Enter your name.").max(80),
+      email,
+      // bcrypt ignores everything after 72 bytes.
+      password: z.string().min(8, "Use at least 8 characters.").refine((p) => Buffer.byteLength(p) <= 72, "Use at most 72 characters."),
+      language: z.enum(["en", "hi"]).default("en"),
+    }),
+    req.body
+  );
+  if (await prisma.user.findUnique({ where: { email: body.email } })) throw new HttpError(409, "An account with this email already exists.");
+  const { password, ...data } = body;
+  const user = await prisma.user.create({ data: { ...data, passwordHash: await bcrypt.hash(password, 10) } });
+  res.cookie(SESSION_COOKIE, createSessionCookie(user.id), { ...COOKIE_OPTIONS, maxAge: SESSION_MS });
+  res.json({ user: publicUser(user) });
 });
 
 router.post("/login", credentialLimiter, async (req, res) => {
-  const { email, password } = req.body;
-  if (!email || !password) {
-    return res.status(400).json({ error: "Email and password are required." });
-  }
-
-  const normalizedEmail = String(email).trim().toLowerCase();
-  const user = await prisma.user.findUnique({ where: { email: normalizedEmail } });
-  if (!user) {
-    return res.status(401).json({ error: "Invalid email or password." });
-  }
-
-  const valid = await bcrypt.compare(password, user.passwordHash);
-  if (!valid) {
-    return res.status(401).json({ error: "Invalid email or password." });
-  }
-
-  const sessionCookie = createSessionCookie(user.id);
-  res.cookie(SESSION_COOKIE, sessionCookie, COOKIE_OPTIONS);
-  res.json({ status: "success", user: publicUser(user) });
+  const body = parse(z.object({ email, password: z.string().min(1, "Enter your password.") }), req.body);
+  const user = await prisma.user.findUnique({ where: { email: body.email } });
+  if (!user || !(await bcrypt.compare(body.password, user.passwordHash))) throw new HttpError(401, "Invalid email or password.");
+  res.cookie(SESSION_COOKIE, createSessionCookie(user.id), { ...COOKIE_OPTIONS, maxAge: SESSION_MS });
+  res.json({ user: publicUser(user) });
 });
 
-router.post("/logout", (req, res) => {
-  res.clearCookie(SESSION_COOKIE, { httpOnly: true, sameSite: "lax", secure: process.env.NODE_ENV === "production" });
+router.post("/logout", (_req, res) => {
+  res.clearCookie(SESSION_COOKIE, COOKIE_OPTIONS);
   res.json({ status: "success" });
 });
 
 router.get("/me", requireAuth, async (req: AuthedRequest, res) => {
   const user = await prisma.user.findUnique({ where: { id: req.userId! } });
-  if (!user) return res.status(401).json({ error: "Not authenticated." });
+  if (!user) throw new HttpError(401, "Not authenticated.");
   res.json({ user: publicUser(user) });
 });
 

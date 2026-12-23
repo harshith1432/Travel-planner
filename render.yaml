@@ -3,7 +3,7 @@ services:
     name: travel-saathi-api
     runtime: node
     plan: free
-    buildCommand: npm install && npx prisma generate && npx prisma db push --skip-generate && npm run build:server
+    buildCommand: npm install --include=dev && npx prisma generate && npx prisma db push --skip-generate && npm run build:server
     startCommand: npm run start
     healthCheckPath: /api/health
     envVars:
@@ -15,6 +15,15 @@ services:
         sync: false
       - key: CORS_ORIGIN
         sync: false
+      # Only for check-in emails. See README.md.
+      - key: PUBLIC_URL
+        sync: false
+      - key: SMTP_URL
+        sync: false
+      - key: MAIL_FROM
+        sync: false
+      - key: JOB_SECRET
+        generateValue: true
       - key: DATABASE_URL
         fromDatabase:
           name: travel-saathi-db
