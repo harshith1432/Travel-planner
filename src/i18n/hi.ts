@@ -229,6 +229,8 @@ export const hindi: Record<string, string> = {
   "This check-in has ended.": "यह चेक-इन ख़त्म हो चुका है।",
   "Trip deleted": "यात्रा हटा दी गई",
   "The trip was not deleted": "यात्रा नहीं हटी",
+  "This trip is no longer in your account": "यह यात्रा अब आपके खाते में नहीं है",
+  "We have updated your list.": "हमने आपकी सूची अपडेट कर दी है।",
   "Plan a new trip": "नई यात्रा की योजना",
   "You are offline. These are the trips saved on this device.": "आप ऑफ़लाइन हैं। ये इस डिवाइस पर सेव यात्राएँ हैं।",
   "You have no trips yet. Plan your first one.": "अभी कोई यात्रा नहीं है। अपनी पहली यात्रा की योजना बनाएँ।",

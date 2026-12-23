@@ -45,6 +45,13 @@ export default function Dashboard() {
       setDeleting(null);
       toast({ type: "success", title: t("Trip deleted") });
     } catch (err) {
+      if ((err as ApiError).status === 404) {
+        // This list is out of date: the trip was deleted in another tab, or by an earlier try whose answer got lost.
+        await forgetTrip(deleting.id);
+        setDeleting(null);
+        toast({ type: "info", title: t("This trip is no longer in your account"), message: t("We have updated your list.") });
+        return await load();
+      }
       toast({ type: "error", title: t("The trip was not deleted"), message: t((err as Error).message) });
     } finally {
       setBusy(false);
